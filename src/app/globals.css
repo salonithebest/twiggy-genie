@@ -2,7 +2,7 @@
 
 @theme inline {
   --font-sans: var(--font-jakarta), "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-display), "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-display), "Outfit", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --color-obsidian: #0B0D0B;
   --color-surface: #141714;
   --color-surface-2: #1C211C;
