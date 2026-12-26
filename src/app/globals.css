@@ -151,17 +151,77 @@ body {
 
 /* Chunky neo-modern shadow cards */
 .chunky-card {
-  box-shadow: 0 8px 0 0 rgba(0, 0, 0, 0.55);
+  box-shadow: 0 10px 0 0 rgba(0, 0, 0, 0.55);
 }
 .chunky-btn {
-  box-shadow: 0 4px 0 0 rgba(0, 0, 0, 0.6);
-  transition: transform 0.12s ease, box-shadow 0.12s ease;
+  box-shadow: 0 4px 0 0 rgba(0, 0, 0, 0.65);
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.14s ease;
 }
 .chunky-btn:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 0 0 rgba(0, 0, 0, 0.65);
+  box-shadow: 0 6px 0 0 rgba(0, 0, 0, 0.7);
 }
 .chunky-btn:active {
   transform: translateY(2px);
   box-shadow: 0 2px 0 0 rgba(0, 0, 0, 0.6);
+}
+
+/* Editorial dot-grid dark canvas texture */
+.bg-food-grid {
+  background-color: #0B0D0B;
+  background-image:
+    radial-gradient(circle at 12% 10%, rgba(255, 94, 26, 0.11), transparent 34%),
+    radial-gradient(circle at 88% 18%, rgba(255, 201, 0, 0.09), transparent 32%),
+    radial-gradient(circle at 50% 92%, rgba(0, 200, 83, 0.09), transparent 36%),
+    radial-gradient(rgba(255, 247, 230, 0.055) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 24px 24px;
+}
+
+/* Pop-in toast for Added to Cart */
+@keyframes toastPopIn {
+  0% { opacity: 0; transform: translate(-50%, -22px) scale(0.88); }
+  65% { opacity: 1; transform: translate(-50%, 4px) scale(1.03); }
+  100% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+}
+.animate-toast-pop {
+  animation: toastPopIn 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes progressShrink {
+  0% { width: 100%; }
+  100% { width: 0%; }
+}
+.animate-progress-shrink {
+  animation: progressShrink 3.6s linear forwards;
+}
+
+@keyframes bagPulse {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.18) rotate(-3deg); }
+  70% { transform: scale(0.95) rotate(2deg); }
+  100% { transform: scale(1); }
+}
+.animate-bag-pulse {
+  animation: bagPulse 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes itemSlideIn {
+  0% { opacity: 0; transform: translateX(18px) scale(0.96); }
+  100% { opacity: 1; transform: translateX(0) scale(1); }
+}
+.animate-item-in {
+  animation: itemSlideIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes drawerIn {
+  0% { opacity: 0; transform: translateX(100%); }
+  100% { opacity: 1; transform: translateX(0); }
+}
+.animate-drawer-in {
+  animation: drawerIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Gourmet ticket perforated separator */
+.ticket-divider {
+  border-top: 2px dashed rgba(255, 201, 0, 0.35);
 }

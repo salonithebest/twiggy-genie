@@ -9,15 +9,15 @@ interface SectionBurgerTrackerProps {
 
 const POSITIONS = {
   chat: {
-    pos: "bottom-24 right-4 lg:right-[26.5%]",
+    pos: "bottom-24 right-4 lg:right-[34.5%]",
     bubble: "Craving something cheesy? 🧀",
   },
   explore: {
-    pos: "bottom-8 right-6 lg:right-[27%]",
+    pos: "bottom-8 right-6 lg:right-[35%]",
     bubble: "120+ kitchens waiting! 🔥",
   },
   orders: {
-    pos: "bottom-12 right-8 lg:right-[28%]",
+    pos: "bottom-12 right-8 lg:right-[35.5%]",
     bubble: "Hot food on the way! 🛵",
   },
 };

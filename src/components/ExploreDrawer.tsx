@@ -17,7 +17,8 @@ import { formatINR } from "@/lib/utils";
 
 interface ExploreDrawerProps {
   userCity: string;
-  onCartUpdated: (cart: CartSummary) => void;
+  onCartUpdated: (cart: CartSummary, dishName?: string) => void;
+  onBlocked?: (dishName: string, message: string) => void;
 }
 
 const CUISINES = [
@@ -32,7 +33,11 @@ const CUISINES = [
   "Seafood",
 ];
 
-export default function ExploreDrawer({ userCity, onCartUpdated }: ExploreDrawerProps) {
+export default function ExploreDrawer({
+  userCity,
+  onCartUpdated,
+  onBlocked,
+}: ExploreDrawerProps) {
   const [restaurants, setRestaurants] = useState<(SafeRestaurant & { safe_dish_count: number })[]>([]);
   const [loading, setLoading] = useState(true);
   const [q, setQ] = useState("");
@@ -83,7 +88,7 @@ export default function ExploreDrawer({ userCity, onCartUpdated }: ExploreDrawer
     }
   }
 
-  async function handleAdd(dishId: string) {
+  async function handleAdd(dishId: string, dishName: string) {
     setFeedback(null);
     const res = await fetch("/api/cart/items", {
       method: "POST",
@@ -92,11 +97,13 @@ export default function ExploreDrawer({ userCity, onCartUpdated }: ExploreDrawer
     });
     const data = await res.json();
     if (!res.ok) {
-      setFeedback({ type: "err", text: data.error || "Cannot add this item right now." });
+      const msg = data.error || "Cannot add this item right now.";
+      setFeedback({ type: "err", text: msg });
+      onBlocked?.(dishName, msg);
       return;
     }
-    onCartUpdated(data);
-    setFeedback({ type: "ok", text: `Added to your bag!` });
+    onCartUpdated(data, dishName);
+    setFeedback({ type: "ok", text: `Added ${dishName} to your bag!` });
   }
 
   return (
@@ -333,7 +340,7 @@ export default function ExploreDrawer({ userCity, onCartUpdated }: ExploreDrawer
                           </div>
                           <button
                             type="button"
-                            onClick={() => handleAdd(d.id)}
+                            onClick={() => handleAdd(d.id, d.name)}
                             className={`w-full py-2 rounded-xl text-xs font-black inline-flex items-center justify-center gap-1 transition cursor-pointer ${
                               d.safe_for_user && selectedRest.is_open
                                 ? "bg-[#FFC900] hover:bg-[#00C853] text-[#0B0D0B] border border-[#0B0D0B]"
