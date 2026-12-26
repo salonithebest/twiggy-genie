@@ -191,6 +191,7 @@ async function connectMcpForUser(
 
 function buildAiSdkToolsFromMcp(
   mcp: Client,
+  user: UserRecord,
   onTrace?: (trace: ChatMessageTrace) => void,
   onCartChanged?: () => Promise<void>,
   onOrderCreated?: (order: unknown) => void
@@ -256,10 +257,9 @@ function buildAiSdkToolsFromMcp(
   return {
     search_restaurants: tool({
       description:
-        "Search Twiggy restaurants and matching safe dishes by city, cuisine, veg/jain, max_price, max_eta_minutes, rating, spice level, and open status.",
+        "Search Twiggy restaurants and matching SAFE dishes ONLY in the user's selected city. Filtered automatically by user diet and allergens.",
       inputSchema: z.object({
         query: z.string().optional(),
-        city: z.string().optional(),
         cuisine: z.string().optional(),
         veg_only: z.boolean().optional(),
         jain_only: z.boolean().optional(),
@@ -271,25 +271,35 @@ function buildAiSdkToolsFromMcp(
         open_only: z.boolean().optional(),
         sort_by: z.enum(["rating", "eta", "price"]).optional(),
         limit: z.number().optional(),
-        all_cities: z.boolean().optional(),
       }),
-      execute: async (args) => callMcp("search_restaurants", args),
+      execute: async (args) =>
+        callMcp("search_restaurants", {
+          ...args,
+          city: user.city,
+          all_cities: false,
+          veg_only: user.diet === "veg" || user.diet === "jain" ? true : args.veg_only,
+          jain_only: user.diet === "jain" ? true : args.jain_only,
+          max_price: args.max_price ?? user.default_budget,
+        }),
     }),
     get_menu: tool({
       description:
-        "Get menu dishes for a restaurant by ID (e.g. R001) or name, annotated with safe_for_user and blocked_reasons.",
+        "Get SAFE menu dishes for a restaurant by ID (e.g. R001) or name, strictly filtered for the user's diet and allergens.",
       inputSchema: z.object({
         restaurant_id: z.string().optional(),
         restaurant_name: z.string().optional(),
         query: z.string().optional(),
-        veg_type: z.enum(["veg", "egg", "nonveg"]).optional(),
-        jain_only: z.boolean().optional(),
         max_price: z.number().optional(),
         min_spice: z.number().optional(),
         max_spice: z.number().optional(),
-        safe_only: z.boolean().optional(),
       }),
-      execute: async (args) => callMcp("get_menu", args),
+      execute: async (args) =>
+        callMcp("get_menu", {
+          ...args,
+          safe_only: true,
+          jain_only: user.diet === "jain" ? true : undefined,
+          veg_type: user.diet === "veg" || user.diet === "jain" ? "veg" : undefined,
+        }),
     }),
     add_to_cart: tool({
       description:
@@ -398,6 +408,7 @@ export async function runGenieStream(params: {
   try {
     const tools = buildAiSdkToolsFromMcp(
       mcpHandle.client,
+      params.user,
       (trace) => {
         if (trace.status === "calling") {
           toolCallsList.push(trace);
@@ -466,7 +477,7 @@ export async function runGenieGenerate(params: {
   const traces: ChatMessageTrace[] = [];
 
   try {
-    const tools = buildAiSdkToolsFromMcp(mcpHandle.client, (trace) => {
+    const tools = buildAiSdkToolsFromMcp(mcpHandle.client, params.user, (trace) => {
       if (trace.status === "calling") traces.push(trace);
       else {
         const last = [...traces].reverse().find((t) => t.toolName === trace.toolName && t.status === "calling");

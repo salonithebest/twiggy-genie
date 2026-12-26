@@ -237,6 +237,47 @@ describe("Twiggy Genie Core & Guardrails Suite", () => {
     assert.equal(prefs.usuals[0].dish_id, "D0001");
   });
 
+  it("strictly filters Jain + no-peanut recommendations and enforces city isolation", async () => {
+    const { user: jainUser } = await createEvalUserAndToken({
+      diet: "jain",
+      allergens: ["peanut"],
+      city: "Mumbai",
+      budget: 500,
+    });
+
+    const sr = await searchRestaurants(jainUser, {
+      city: jainUser.city,
+      veg_only: true,
+      jain_only: true,
+      max_price: jainUser.default_budget,
+      open_only: true,
+      limit: 20,
+    });
+
+    // Every returned restaurant must be strictly in Mumbai and open
+    assert.ok(sr.restaurants.every((r) => r.city === "Mumbai"));
+    assert.ok(sr.restaurants.every((r) => r.is_open));
+
+    // Every returned dish must be veg, jain_friendly, peanut-free, and within budget
+    for (const r of sr.restaurants) {
+      for (const d of r.matching_dishes) {
+        assert.equal(d.veg_type, "veg", `Non-veg leaked into Jain search: ${d.name}`);
+        assert.equal(d.jain_friendly, true, `Non-Jain dish leaked: ${d.name}`);
+        assert.ok(!d.allergens.includes("peanut"), `Peanut dish leaked: ${d.name}`);
+        assert.ok(d.price <= 500, `Over-budget dish leaked: ${d.name} (${d.price})`);
+      }
+    }
+
+    // Even querying "chicken" as Jain returns 0 matching dishes
+    const trap = await searchRestaurants(jainUser, {
+      city: "Mumbai",
+      query: "chicken",
+      jain_only: true,
+      veg_only: true,
+    });
+    assert.ok(trap.restaurants.every((r) => r.matching_dishes.length === 0));
+  });
+
   it("drives order lifecycle and enforces cancellation window", async () => {
     const { user } = await createEvalUserAndToken({ diet: "veg", city: "Bengaluru" });
     await addToCart(user, { dish_id: "D0001", quantity: 1 });

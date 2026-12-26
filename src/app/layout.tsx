@@ -1,23 +1,29 @@
 import type { Metadata } from "next";
-import { Outfit, Plus_Jakarta_Sans } from "next/font/google";
+import { Anton, Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 
-const jakarta = Plus_Jakarta_Sans({
+const anton = Anton({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
-  variable: "--font-jakarta",
-});
-
-const outfit = Outfit({
-  subsets: ["latin"],
-  weight: ["600", "700", "800"],
+  weight: ["400"],
   variable: "--font-display",
 });
 
+const inter = Inter({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
+  variable: "--font-sans",
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  weight: ["500", "700"],
+  variable: "--font-mono",
+});
+
 export const metadata: Metadata = {
-  title: "Twiggy — Crave It. Get It Hot.",
+  title: "TWIGGY — NOW SHOWING",
   description:
-    "Order mouth-watering food safely from 120+ kitchens & 3,000 dishes across 6 Indian cities — by chat, Hinglish, or voice.",
+    "120+ kitchens. 3,000+ dishes. 6 Indian cities. Chat, Hinglish, and voice ordering.",
 };
 
 export default function RootLayout({
@@ -26,8 +32,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${jakarta.variable} ${outfit.variable} dark`}>
-      <body className="font-sans bg-[#0B0D0B] text-[#FFF7E6] antialiased selection:bg-[#FFC900] selection:text-[#0B0D0B] overflow-x-hidden">
+    <html
+      lang="en"
+      className={`${anton.variable} ${inter.variable} ${jetbrainsMono.variable} dark`}
+    >
+      <body className="font-sans bg-[#0A0A0A] text-[#FFF4E0] antialiased selection:bg-[#FFD60A] selection:text-[#0A0A0A] overflow-x-hidden">
         {children}
       </body>
     </html>

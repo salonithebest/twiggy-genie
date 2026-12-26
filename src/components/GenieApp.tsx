@@ -9,21 +9,33 @@ import {
   Package,
   ShieldCheck,
   ShoppingBag,
+  Volume2,
+  VolumeX,
 } from "lucide-react";
+import { getDishImage } from "@/lib/food-images";
 import type { ContextualSuggestionBundle } from "@/lib/suggestions";
 import type { CartSummary, OrderRecord, PublicUser } from "@/lib/types";
 import { formatINR } from "@/lib/utils";
-import AuthModal from "./AuthModal";
 import CartPanel from "./CartPanel";
 import CartToast, { type CartToastData } from "./CartToast";
 import ChatPanel from "./ChatPanel";
 import ExploreDrawer from "./ExploreDrawer";
-import FoodMarquee from "./FoodMarquee";
+import FoodMarquee, { type MarqueeDishItem } from "./FoodMarquee";
+import LandingTrailer from "./LandingTrailer";
 import OrderTrackerCard from "./OrderTrackerCard";
 import ProfileDrawer from "./ProfileDrawer";
-import SectionBurgerTracker from "./SectionBurgerTracker";
 
 type Tab = "chat" | "explore" | "orders";
+
+interface SafeCatalogDish {
+  id: string;
+  name: string;
+  restaurant_name: string;
+  cuisine: string;
+  price: number;
+  eta_minutes: number;
+  veg_type: "veg" | "egg" | "nonveg";
+}
 
 export default function GenieApp() {
   const [user, setUser] = useState<PublicUser | null>(null);
@@ -32,25 +44,32 @@ export default function GenieApp() {
   const [cart, setCart] = useState<CartSummary | null>(null);
   const [orders, setOrders] = useState<OrderRecord[]>([]);
   const [suggestions, setSuggestions] = useState<ContextualSuggestionBundle | null>(null);
+  const [safeDishes, setSafeDishes] = useState<SafeCatalogDish[]>([]);
   const [profileOpen, setProfileOpen] = useState(false);
   const [bagDrawerOpen, setBagDrawerOpen] = useState(false);
-  const [bagPulse, setBagPulse] = useState(false);
+  const [soundOn, setSoundOn] = useState(false);
+  const [bagShakeKey, setBagShakeKey] = useState(0);
   const [toast, setToast] = useState<CartToastData | null>(null);
   const [latestOrder, setLatestOrder] = useState<OrderRecord | null>(null);
   const [queuedPrompt, setQueuedPrompt] = useState<{ id: number; text: string } | null>(null);
   const prevCartCountRef = useRef<number>(0);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  // Pause animations when tab is hidden
+  useEffect(() => {
+    const onVis = () => {
+      document.body.classList.toggle("tab-hidden", document.hidden);
+    };
+    document.addEventListener("visibilitychange", onVis);
+    return () => document.removeEventListener("visibilitychange", onVis);
+  }, []);
+
   const showToast = useCallback((next: Omit<CartToastData, "id">) => {
     if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
     setToast({ ...next, id: Date.now() });
-    toastTimerRef.current = setTimeout(() => setToast(null), 3700);
+    toastTimerRef.current = setTimeout(() => setToast(null), 3500);
   }, []);
 
-  /**
-   * Central cart updater: fires a juicy header pulse + "Added to Bag" popup
-   * whenever ANY dish is added (from Chat, Explore, Cart +, or Group Pull)!
-   */
   const handleCartUpdated = useCallback(
     (nextCart: CartSummary, meta?: { dishName?: string; kind?: "added" | "removed" }) => {
       const prevCount = prevCartCountRef.current;
@@ -58,8 +77,7 @@ export default function GenieApp() {
       setCart(nextCart);
 
       if (nextCart.item_count > prevCount) {
-        setBagPulse(true);
-        setTimeout(() => setBagPulse(false), 520);
+        setBagShakeKey((k) => k + 1);
         const newest = nextCart.items[nextCart.items.length - 1];
         showToast({
           dishName: meta?.dishName ?? newest?.dish_name ?? "Dish",
@@ -92,23 +110,42 @@ export default function GenieApp() {
     [cart, showToast]
   );
 
-  const loadUserWorkspace = useCallback(async () => {
-    const [cRes, oRes, sRes] = await Promise.all([
-      fetch("/api/cart"),
-      fetch("/api/orders"),
-      fetch("/api/suggestions"),
-    ]);
-    if (cRes.ok) {
-      const c = (await cRes.json()) as CartSummary;
-      prevCartCountRef.current = c.item_count;
-      setCart(c);
+  // Load city + diet + allergen + budget filtered catalog strictly matching profile
+  const loadSafeCatalog = useCallback(async (u: PublicUser) => {
+    const params = new URLSearchParams({
+      city: u.city,
+      diet: u.diet,
+      allergens: u.allergens.join(","),
+      max_price: String(u.default_budget),
+    });
+    const res = await fetch(`/api/catalog/preview?${params.toString()}`);
+    if (res.ok) {
+      const data = await res.json();
+      setSafeDishes(data.dishes ?? []);
     }
-    if (oRes.ok) {
-      const oData = await oRes.json();
-      setOrders(oData.orders ?? []);
-    }
-    if (sRes.ok) setSuggestions(await sRes.json());
   }, []);
+
+  const loadUserWorkspace = useCallback(
+    async (u: PublicUser) => {
+      const [cRes, oRes, sRes] = await Promise.all([
+        fetch("/api/cart"),
+        fetch("/api/orders"),
+        fetch("/api/suggestions"),
+        loadSafeCatalog(u),
+      ]);
+      if (cRes.ok) {
+        const c = (await cRes.json()) as CartSummary;
+        prevCartCountRef.current = c.item_count;
+        setCart(c);
+      }
+      if (oRes.ok) {
+        const oData = await oRes.json();
+        setOrders(oData.orders ?? []);
+      }
+      if (sRes.ok) setSuggestions(await sRes.json());
+    },
+    [loadSafeCatalog]
+  );
 
   useEffect(() => {
     fetch("/api/auth/me")
@@ -116,7 +153,7 @@ export default function GenieApp() {
       .then(async (d) => {
         if (d?.user) {
           setUser(d.user);
-          await loadUserWorkspace();
+          await loadUserWorkspace(d.user);
         }
       })
       .finally(() => setBooting(false));
@@ -124,7 +161,7 @@ export default function GenieApp() {
 
   const handleAuthenticated = async (u: PublicUser) => {
     setUser(u);
-    await loadUserWorkspace();
+    await loadUserWorkspace(u);
   };
 
   const handleLogout = async () => {
@@ -134,6 +171,7 @@ export default function GenieApp() {
     prevCartCountRef.current = 0;
     setOrders([]);
     setSuggestions(null);
+    setSafeDishes([]);
     setLatestOrder(null);
   };
 
@@ -141,11 +179,11 @@ export default function GenieApp() {
     setLatestOrder(order);
     setOrders((prev) => [order, ...prev.filter((o) => o.id !== order.id)]);
     showToast({
-      dishName: `Order ${order.id} placed!`,
+      dishName: `Order ${order.id} placed.`,
       itemCount: 0,
       total: order.total,
       kind: "added",
-      message: `Arriving in ~${order.eta_minutes} mins`,
+      message: `Runtime ${order.eta_minutes} mins`,
     });
   };
 
@@ -160,46 +198,56 @@ export default function GenieApp() {
 
   if (booting) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-food-grid text-sm font-bold text-[#FFC900] gap-2">
-        <Loader2 className="w-5 h-5 animate-spin" /> Heating up the grill...
+      <div className="min-h-screen flex items-center justify-center bg-[#0A0A0A] font-mono-num text-sm text-[#FFD60A] gap-2">
+        <Loader2 className="w-4 h-4 animate-spin" /> Loading Twiggy...
       </div>
     );
   }
 
   if (!user) {
-    return <AuthModal onAuthenticated={handleAuthenticated} />;
+    return <LandingTrailer onAuthenticated={handleAuthenticated} />;
   }
 
+  const marqueeItems: MarqueeDishItem[] = safeDishes.slice(0, 10).map((d) => ({
+    id: d.id,
+    src: getDishImage(d.name, d.cuisine),
+    title: d.name,
+    cuisine: d.cuisine,
+    price: d.price,
+    prompt: `Order ${d.name} from ${d.restaurant_name}`,
+  }));
+
   return (
-    <div className="h-screen flex flex-col bg-food-grid text-[#FFF7E6] overflow-hidden relative">
-      {/* Juicy Top-Center "Added to Bag" Popup Toast */}
+    <div className="h-screen flex flex-col cinema-grade text-[#FFF4E0] overflow-hidden relative">
+      <div className="film-grain" aria-hidden="true" />
+
       <CartToast
         toast={toast}
         onDismiss={() => setToast(null)}
         onViewCart={() => setBagDrawerOpen(true)}
       />
 
-      {/* Glassmorphic Dark Chunky Header */}
-      <header className="px-3 sm:px-6 h-16 bg-[#0E110F]/90 backdrop-blur-xl border-b-2 border-[#232A24] flex items-center justify-between gap-2 sm:gap-3 shrink-0 z-20">
+      {/* Sharp Cinema Header */}
+      <header className="px-3 sm:px-6 h-16 bg-[#0A0A0A] border-b-2 border-[#2A3136] flex items-center justify-between gap-2 shrink-0 z-20">
         <div className="flex items-center gap-2.5 shrink-0">
-          <div className="w-10 h-10 rounded-2xl bg-[#FFC900] border-2 border-[#0B0D0B] chunky-btn flex items-center justify-center text-xl">
-            🍔
-          </div>
+          <span className="w-8 h-8 bg-[#FF4D12] border-2 border-[#FFF4E0] flex items-center justify-center font-display text-lg text-[#0A0A0A]">
+            T
+          </span>
           <div className="leading-none hidden sm:block">
-            <div className="font-display text-xl font-extrabold tracking-tight">
-              twiggy<span className="text-[#FFC900]">.</span>
+            <div className="font-display text-2xl tracking-wide">
+              TWIGGY<span className="text-[#FF4D12]">.</span>
             </div>
-            <div className="text-[10px] text-[#8E9B91] font-bold uppercase tracking-wider mt-0.5">
-              {user.city} · Fresh &amp; Fast
+            <div className="font-mono-num text-[10px] text-[#FFD60A] uppercase">
+              {user.city} · now showing
             </div>
           </div>
         </div>
 
-        {/* Center Tabs */}
-        <nav className="flex items-center gap-1 p-1 rounded-2xl bg-[#0B0D0B] border-2 border-[#232A24]">
+        {/* Sharp Square Tab Switcher */}
+        <nav className="flex items-center gap-1" aria-label="Main sections">
           {[
-            { id: "chat" as Tab, label: "Order Chat", icon: MessageSquare },
-            { id: "explore" as Tab, label: "Explore 120+", icon: Compass },
+            { id: "chat" as Tab, label: "Chat", icon: MessageSquare },
+            { id: "explore" as Tab, label: "Menu", icon: Compass },
             {
               id: "orders" as Tab,
               label: `Orders${orders.length ? ` (${orders.length})` : ""}`,
@@ -212,10 +260,10 @@ export default function GenieApp() {
                 key={t.id}
                 type="button"
                 onClick={() => setTab(t.id)}
-                className={`px-3 sm:px-3.5 py-1.5 rounded-xl text-xs font-black inline-flex items-center gap-1.5 transition cursor-pointer ${
+                className={`px-3 py-1.5 border-2 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition ${
                   tab === t.id
-                    ? "bg-[#FFC900] text-[#0B0D0B] border border-[#0B0D0B] shadow-sm"
-                    : "text-[#A3B0A6] hover:text-[#FFF7E6]"
+                    ? "bg-[#FFD60A] text-[#0A0A0A] border-[#0A0A0A] shadow-hard"
+                    : "bg-[#12171A] text-[#FFF4E0] border-[#2A3136] hover:border-[#FFD60A]"
                 }`}
               >
                 <Icon className="w-3.5 h-3.5" />
@@ -225,21 +273,31 @@ export default function GenieApp() {
           })}
         </nav>
 
-        {/* Right: Live Pulsing Bag Button + Profile + Logout */}
-        <div className="flex items-center gap-2 shrink-0">
+        {/* Right Controls */}
+        <div className="flex items-center gap-1.5 shrink-0">
+          <button
+            type="button"
+            onClick={() => setSoundOn((s) => !s)}
+            aria-label={soundOn ? "Mute sound" : "Enable sound"}
+            className="hidden sm:inline-flex p-2 bg-[#12171A] border-2 border-[#2A3136] hover:border-[#FFD60A] text-[#FFF4E0] cursor-pointer"
+          >
+            {soundOn ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
+          </button>
+
           <button
             type="button"
             onClick={() => setBagDrawerOpen(true)}
-            className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full border-2 text-xs font-black transition cursor-pointer ${
+            aria-label={`Open bag with ${cart?.item_count ?? 0} items`}
+            className={`px-3 py-1.5 border-2 font-mono-num text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer ${
               (cart?.item_count ?? 0) > 0
-                ? "bg-[#FFC900] text-[#0B0D0B] border-[#0B0D0B] chunky-btn"
-                : "bg-[#191E19] text-[#FFF7E6] border-[#2C352C] hover:border-[#FFC900]"
-            } ${bagPulse ? "animate-bag-pulse" : ""}`}
+                ? "bg-[#FFD60A] text-[#0A0A0A] border-[#0A0A0A] shadow-hard"
+                : "bg-[#12171A] text-[#FFF4E0] border-[#2A3136] hover:border-[#FFD60A]"
+            }`}
           >
-            <ShoppingBag className="w-3.5 h-3.5 stroke-[2.5]" />
+            <ShoppingBag className="w-3.5 h-3.5" />
             <span>{cart?.item_count ?? 0}</span>
             {(cart?.total ?? 0) > 0 && (
-              <span className="hidden sm:inline border-l border-black/20 pl-2">
+              <span className="hidden sm:inline border-l border-[#0A0A0A] pl-1.5">
                 {formatINR(cart!.total)}
               </span>
             )}
@@ -248,40 +306,34 @@ export default function GenieApp() {
           <button
             type="button"
             onClick={() => setProfileOpen(true)}
-            className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#182219] border-2 border-[#00C853]/60 text-[11px] font-black text-[#FFF7E6] hover:border-[#FFC900] transition cursor-pointer"
+            className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 bg-[#072128] border-2 border-[#C8FF00] font-mono-num text-[11px] font-bold uppercase text-[#C8FF00] hover:bg-[#C8FF00] hover:text-[#0A0A0A] cursor-pointer transition"
           >
-            <ShieldCheck className="w-3.5 h-3.5 shrink-0 text-[#00C853]" />
-            <span className="capitalize">{user.diet}</span>
-            {user.allergens.length > 0 && (
-              <span className="hidden lg:inline text-[#FFC900]">
-                · No {user.allergens.join(", ")}
-              </span>
-            )}
+            <ShieldCheck className="w-3.5 h-3.5" />
+            <span>{user.diet}</span>
           </button>
 
           <button
             type="button"
             onClick={handleLogout}
-            title="Log out"
-            className="p-2 rounded-xl border-2 border-[#232A24] bg-[#161A16] text-[#A3B0A6] hover:text-[#FFC900] hover:border-[#FFC900] transition cursor-pointer"
+            aria-label="Log out"
+            className="p-2 bg-[#12171A] border-2 border-[#2A3136] hover:border-[#FF4D12] text-[#FFF4E0] hover:text-[#FF4D12] cursor-pointer"
           >
             <LogOut className="w-4 h-4" />
           </button>
         </div>
       </header>
 
-      {/* Continuous Food Ribbon */}
-      <div className="bg-[#070907]/90 border-b-2 border-[#1F251F] px-2 py-1 shrink-0">
-        <FoodMarquee variant="slim" onPickPrompt={handleMarqueePick} />
-      </div>
+      {/* Safe City+Diet Poster Marquee */}
+      <FoodMarquee items={marqueeItems} onPickPrompt={handleMarqueePick} />
 
-      {/* Roomy 12-col Main Workspace (8 main / 4 roomy 380–440px bag on desktop!) */}
+      {/* Main 12-column Stage */}
       <main className="flex-1 min-h-0 p-3 sm:p-4 grid lg:grid-cols-12 gap-4 overflow-hidden max-w-[1600px] w-full mx-auto">
         <div className="lg:col-span-8 min-h-0 overflow-hidden">
           {tab === "chat" && (
             <ChatPanel
               user={user}
               suggestions={suggestions}
+              safeDishes={safeDishes}
               onCartUpdated={(c) => handleCartUpdated(c)}
               onOrderPlaced={handleOrderPlaced}
               externalOrderToShow={latestOrder}
@@ -290,19 +342,20 @@ export default function GenieApp() {
           )}
           {tab === "explore" && (
             <ExploreDrawer
-              userCity={user.city}
+              user={user}
               onCartUpdated={(c, dishName) => handleCartUpdated(c, { dishName, kind: "added" })}
               onBlocked={handleSafetyBlocked}
             />
           )}
           {tab === "orders" && (
-            <div className="h-full overflow-y-auto space-y-3 pr-1">
+            <div className="h-full overflow-y-auto space-y-4 pr-1">
               {orders.length === 0 ? (
-                <div className="h-full bg-[#141815] border-2 border-[#2A322B] rounded-[28px] flex flex-col items-center justify-center text-center p-8 text-[#9AA89D] chunky-card">
-                  <Package className="w-10 h-10 mb-2 text-[#FFC900]" />
-                  <p className="font-display text-lg font-extrabold text-[#FFF7E6]">No orders yet</p>
-                  <p className="text-xs mt-1">
-                    Tap any sizzling dish above or chat to place your first hot order!
+                <div className="h-full bg-[#12171A] border-2 border-[#FF4D12] shadow-hard-orange flex flex-col items-center justify-center text-center p-8">
+                  <p className="font-display text-3xl text-[#FFD60A]">
+                    scene not found. try a different craving.
+                  </p>
+                  <p className="text-xs text-[#D1C4AC] mt-2">
+                    Place your first order to watch the live film-strip tracker roll.
                   </p>
                 </div>
               ) : (
@@ -318,7 +371,7 @@ export default function GenieApp() {
           )}
         </div>
 
-        {/* Roomy Desktop Bag Column (col-span-4 = wide, zero clipping!) */}
+        {/* Roomy Desktop Bag */}
         <div className="hidden lg:block lg:col-span-4 min-h-0 overflow-hidden">
           <CartPanel
             user={user}
@@ -326,37 +379,37 @@ export default function GenieApp() {
             onCartUpdated={(c) => handleCartUpdated(c)}
             onOrderPlaced={handleOrderPlaced}
             onExpandFull={() => setBagDrawerOpen(true)}
+            shakeKey={bagShakeKey}
           />
         </div>
       </main>
 
-      {/* Sticky Mobile / Narrow-Screen Bottom Cart Bar (NEVER hidden!) */}
+      {/* Mobile Sticky Bottom Cart Bar */}
       {(cart?.item_count ?? 0) > 0 && (
-        <div className="lg:hidden fixed bottom-4 inset-x-4 z-30">
+        <div className="lg:hidden fixed bottom-3 inset-x-3 z-30">
           <button
             type="button"
             onClick={() => setBagDrawerOpen(true)}
-            className="w-full py-3.5 px-5 rounded-2xl bg-[#FFC900] text-[#0B0D0B] border-2 border-[#0B0D0B] chunky-btn flex items-center justify-between font-display font-extrabold text-sm cursor-pointer"
+            className="w-full py-3 px-4 bg-[#FFD60A] text-[#0A0A0A] border-2 border-[#0A0A0A] shadow-hard flex items-center justify-between font-display text-lg cursor-pointer"
           >
             <span className="inline-flex items-center gap-2">
-              <ShoppingBag className="w-4 h-4 stroke-[2.5]" />
-              {cart!.item_count} item{cart!.item_count === 1 ? "" : "s"} in your bag
+              <ShoppingBag className="w-4 h-4" />
+              {cart!.item_count} IN BAG
             </span>
-            <span>{formatINR(cart!.total)} · View →</span>
+            <span className="font-mono-num text-sm font-bold">
+              {formatINR(cart!.total)} · OPEN
+            </span>
           </button>
         </div>
       )}
 
-      {/* Slide-Over Full-Height Bag Drawer (works on ALL viewports!) */}
+      {/* Full-Height Slide-Over Bag Drawer */}
       {bagDrawerOpen && (
         <div
-          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex justify-end"
+          className="fixed inset-0 z-50 bg-black/80 flex justify-end"
           onClick={() => setBagDrawerOpen(false)}
         >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md h-full animate-drawer-in"
-          >
+          <div onClick={(e) => e.stopPropagation()} className="w-full max-w-md h-full">
             <CartPanel
               user={user}
               cart={cart}
@@ -364,13 +417,11 @@ export default function GenieApp() {
               onOrderPlaced={handleOrderPlaced}
               isDrawer
               onCloseDrawer={() => setBagDrawerOpen(false)}
+              shakeKey={bagShakeKey}
             />
           </div>
         </div>
       )}
-
-      {/* Playful bouncing mini-burger moving across sections */}
-      <SectionBurgerTracker section={tab} />
 
       {profileOpen && (
         <ProfileDrawer
@@ -378,7 +429,7 @@ export default function GenieApp() {
           onClose={() => setProfileOpen(false)}
           onSaved={async (u) => {
             setUser(u);
-            await loadUserWorkspace();
+            await loadUserWorkspace(u);
           }}
         />
       )}

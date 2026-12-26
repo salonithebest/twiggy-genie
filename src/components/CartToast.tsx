@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, ShoppingBag, X } from "lucide-react";
+import { CheckSquare, ShoppingBag, X } from "lucide-react";
 import { getDishImage } from "@/lib/food-images";
 import { formatINR } from "@/lib/utils";
 
@@ -10,7 +10,6 @@ export interface CartToastData {
   price?: number;
   itemCount: number;
   total: number;
-  restaurantName?: string;
   kind?: "added" | "removed" | "blocked";
   message?: string;
 }
@@ -21,6 +20,9 @@ interface CartToastProps {
   onViewCart: () => void;
 }
 
+/**
+ * Sharp rectangular "snapped into bag" toast (zero circles, zero ovals, hard offset shadow).
+ */
 export default function CartToast({ toast, onDismiss, onViewCart }: CartToastProps) {
   if (!toast) return null;
 
@@ -30,57 +32,44 @@ export default function CartToast({ toast, onDismiss, onViewCart }: CartToastPro
   return (
     <div
       key={toast.id}
-      className="fixed top-20 left-1/2 -translate-x-1/2 z-50 w-[min(92vw,440px)] animate-toast-pop pointer-events-auto"
+      role="status"
+      aria-live="polite"
+      className="fixed top-20 left-1/2 -translate-x-1/2 z-50 w-[min(92vw,440px)] animate-camera-shake"
     >
       <div
-        className={`relative overflow-hidden rounded-[22px] border-2 shadow-[0_24px_60px_-12px_rgba(0,0,0,0.8)] backdrop-blur-xl ${
+        className={`overflow-hidden border-2 shadow-hard ${
           isBlocked
-            ? "bg-[#2A1111]/95 border-red-500 text-[#FFE2E2]"
-            : "bg-[#141A15]/95 border-[#FFC900] text-[#FFF7E6]"
+            ? "bg-[#2B0C0C] border-[#FF2D2D] text-[#FFF4E0]"
+            : "bg-[#0A0A0A] border-[#FFD60A] text-[#FFF4E0]"
         }`}
       >
-        <div className="p-3.5 flex items-center gap-3">
-          {/* Dish photo with bouncing check badge */}
-          <div className="relative shrink-0">
-            <img
-              src={getDishImage(toast.dishName)}
-              alt={toast.dishName}
-              className="w-14 h-14 rounded-2xl object-cover ring-2 ring-[#FFC900]"
-            />
-            <span
-              className={`absolute -bottom-1 -right-1 w-6 h-6 rounded-full border-2 border-[#0B0D0B] flex items-center justify-center shadow ${
-                isBlocked
-                  ? "bg-red-500 text-white"
-                  : isRemoved
-                  ? "bg-[#FF5E1A] text-[#0B0D0B]"
-                  : "bg-[#00C853] text-[#0B0D0B]"
-              }`}
-            >
-              {isBlocked ? <X className="w-3.5 h-3.5 stroke-[3]" /> : <Check className="w-3.5 h-3.5 stroke-[3]" />}
-            </span>
-          </div>
+        <div className="p-3 flex items-center gap-3">
+          <img
+            src={getDishImage(toast.dishName)}
+            alt={toast.dishName}
+            className="w-12 h-12 object-cover shrink-0 border-2 border-[#FFD60A]"
+          />
 
           <div className="flex-1 min-w-0">
-            <div className="flex items-center gap-1.5">
-              <span
-                className={`text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full ${
-                  isBlocked
-                    ? "bg-red-500/25 text-red-300"
-                    : isRemoved
-                    ? "bg-[#FF5E1A]/25 text-[#FFB394]"
-                    : "bg-[#00C853]/20 text-[#5BFF9E]"
-                }`}
-              >
-                {isBlocked ? "Safety Blocked" : isRemoved ? "Removed" : "Added to Bag!"}
-              </span>
-            </div>
-            <div className="font-display text-sm font-extrabold leading-snug line-clamp-1 mt-0.5">
+            <span
+              className={`inline-flex items-center gap-1 font-mono-num text-[10px] font-bold uppercase px-1.5 py-0.5 ${
+                isBlocked
+                  ? "bg-[#FF2D2D] text-[#0A0A0A]"
+                  : isRemoved
+                  ? "bg-[#FF4D12] text-[#0A0A0A]"
+                  : "bg-[#C8FF00] text-[#0A0A0A]"
+              }`}
+            >
+              {isBlocked ? <X className="w-3 h-3" /> : <CheckSquare className="w-3 h-3" />}
+              {isBlocked ? "blocked" : isRemoved ? "removed" : "in the bag"}
+            </span>
+            <div className="font-display text-base leading-tight line-clamp-2 mt-1">
               {toast.dishName}
             </div>
-            <div className="text-[11px] font-semibold text-[#B4C2B7] mt-0.5">
+            <div className="font-mono-num text-[11px] text-[#D1C4AC]">
               {toast.message
                 ? toast.message
-                : `${toast.itemCount} item${toast.itemCount === 1 ? "" : "s"} · Total ${formatINR(toast.total)}`}
+                : `${toast.itemCount} item${toast.itemCount === 1 ? "" : "s"} · ${formatINR(toast.total)}`}
             </div>
           </div>
 
@@ -88,8 +77,8 @@ export default function CartToast({ toast, onDismiss, onViewCart }: CartToastPro
             <button
               type="button"
               onClick={onDismiss}
-              aria-label="Dismiss notification"
-              className="p-1 rounded-full text-[#8E9B91] hover:text-white hover:bg-white/10 cursor-pointer"
+              aria-label="Close notification"
+              className="p-1 bg-[#12171A] border border-[#2A3136] text-[#FFF4E0] hover:bg-[#FFD60A] hover:text-[#0A0A0A] cursor-pointer"
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -100,21 +89,12 @@ export default function CartToast({ toast, onDismiss, onViewCart }: CartToastPro
                   onViewCart();
                   onDismiss();
                 }}
-                className="px-3 py-1 rounded-xl bg-[#FFC900] hover:bg-[#FFD83B] text-[#0B0D0B] text-[11px] font-black inline-flex items-center gap-1 cursor-pointer border border-[#0B0D0B]"
+                className="px-2.5 py-1 bg-[#FFD60A] text-[#0A0A0A] font-mono-num text-[10px] font-bold uppercase inline-flex items-center gap-1 cursor-pointer border border-[#0A0A0A]"
               >
-                <ShoppingBag className="w-3 h-3" /> View
+                <ShoppingBag className="w-3 h-3" /> Open
               </button>
             )}
           </div>
-        </div>
-
-        {/* Auto-dismiss shrinking timer bar */}
-        <div className="h-1 w-full bg-white/10">
-          <div
-            className={`h-full animate-progress-shrink ${
-              isBlocked ? "bg-red-500" : "bg-[#FFC900]"
-            }`}
-          />
         </div>
       </div>
     </div>

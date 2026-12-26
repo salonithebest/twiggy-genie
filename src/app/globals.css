@@ -1,227 +1,312 @@
 @import "tailwindcss";
 
+:root {
+  --ink: #0A0A0A;
+  --ink-2: #12171A;
+  --teal-shadow: #072128;
+  --cream: #FFF4E0;
+  --cream-dim: #D1C4AC;
+  --heat: #FF4D12;
+  --butter: #FFD60A;
+  --lime: #C8FF00;
+  --danger: #FF2D2D;
+  --rule: #2A3136;
+}
+
 @theme inline {
-  --font-sans: var(--font-jakarta), "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-display), "Outfit", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-  --color-obsidian: #0B0D0B;
-  --color-surface: #141714;
-  --color-surface-2: #1C211C;
-  --color-cheddar: #FFC900;
-  --color-ember: #FF5E1A;
-  --color-lime-brand: #00C853;
-  --color-cream: #FFF7E6;
+  --font-sans: var(--font-sans), "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-display), "Anton", Impact, ui-sans-serif, sans-serif;
+  --font-mono: var(--font-mono), "JetBrains Mono", ui-monospace, monospace;
+  --color-ink: var(--ink);
+  --color-cream: var(--cream);
+  --color-heat: var(--heat);
+  --color-butter: var(--butter);
+  --color-lime: var(--lime);
 }
 
+html,
 body {
-  background-color: #0B0D0B;
-  color: #FFF7E6;
+  background-color: var(--ink);
+  color: var(--cream);
+  scroll-behavior: smooth;
 }
 
+/* Force sharp WCAG AA focus ring everywhere */
+*:focus-visible {
+  outline: 2px solid var(--butter);
+  outline-offset: 2px;
+}
+
+/* Utility typography */
 .font-display {
-  font-family: var(--font-display), var(--font-jakarta), system-ui, sans-serif;
+  font-family: var(--font-display), "Anton", Impact, sans-serif;
+  letter-spacing: 0.01em;
+}
+.font-mono-num {
+  font-family: var(--font-mono), "JetBrains Mono", monospace;
+  font-variant-numeric: tabular-nums;
 }
 
-/* Bold dark scrollbars */
+/* Sharp scrollbar — zero roundness */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 8px;
+  height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #0B0D0B;
+  background: var(--ink);
 }
 ::-webkit-scrollbar-thumb {
-  background: #2C332C;
-  border-radius: 9999px;
+  background: #2C353A;
+  border-radius: 0px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #FFC900;
+  background: var(--butter);
 }
 
-/* Continuous infinite food marquees */
+/* Subtle film grain overlay (composited, non-blocking) */
+.film-grain {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  opacity: 0.045;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+}
+
+/* Teal-and-orange cinema grade backdrop */
+.cinema-grade {
+  background-color: var(--ink);
+  background-image:
+    linear-gradient(135deg, rgba(7, 33, 40, 0.85) 0%, rgba(10, 10, 10, 0.96) 52%, rgba(255, 77, 18, 0.14) 100%);
+}
+
+/* Hard offset shadows — zero blur */
+.shadow-hard {
+  box-shadow: 4px 4px 0px #000000;
+}
+.shadow-hard-yellow {
+  box-shadow: 4px 4px 0px var(--butter);
+}
+.shadow-hard-orange {
+  box-shadow: 4px 4px 0px var(--heat);
+}
+.shadow-hard-lime {
+  box-shadow: 4px 4px 0px var(--lime);
+}
+
+.btn-hard {
+  border: 2px solid var(--ink);
+  box-shadow: 3px 3px 0px #000000;
+  transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.12s ease;
+}
+.btn-hard:hover:not(:disabled) {
+  transform: translate(-2px, -2px);
+}
+.btn-hard:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0px #000000;
+}
+
+/* Angled sharp clip-path poster cut */
+.cut-corner {
+  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+}
+
+/* Ticket-stub notch shape (sharp rectangular notches, no ovals) */
+.ticket-notch {
+  clip-path: polygon(
+    0 0, 100% 0, 100% 34%, calc(100% - 6px) 34%, calc(100% - 6px) 66%, 100% 66%, 100% 100%,
+    0 100%, 0 66%, 6px 66%, 6px 34%, 0 34%
+  );
+}
+
+/* Film strip sprocket holes as crisp rectangles */
+.sprocket-strip {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 5px 10px;
+  background: #050505;
+}
+.sprocket-hole {
+  width: 16px;
+  height: 9px;
+  background: #1A2126;
+  border: 1px solid #354149;
+  flex-shrink: 0;
+}
+
+/* Pause all animations when browser tab is hidden */
+body.tab-hidden *,
+body.tab-hidden *::before,
+body.tab-hidden *::after {
+  animation-play-state: paused !important;
+}
+
+/* Cold Open slam & letterbox animations (transform + opacity only) */
+@keyframes titleSlam {
+  0% { opacity: 0; transform: scale(2.1) translateY(-12px); }
+  55% { opacity: 1; transform: scale(0.96) translateY(0); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+.animate-title-slam {
+  animation: titleSlam 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes letterboxTopOut {
+  0% { transform: translateY(0%); }
+  100% { transform: translateY(-100%); }
+}
+@keyframes letterboxBottomOut {
+  0% { transform: translateY(0%); }
+  100% { transform: translateY(100%); }
+}
+.animate-letterbox-top {
+  animation: letterboxTopOut 0.65s cubic-bezier(0.76, 0, 0.24, 1) forwards;
+}
+.animate-letterbox-bottom {
+  animation: letterboxBottomOut 0.65s cubic-bezier(0.76, 0, 0.24, 1) forwards;
+}
+
+/* Slow push-in on hero media */
+@keyframes slowPushIn {
+  0% { transform: scale(1) translate3d(0, 0, 0); }
+  50% { transform: scale(1.09) translate3d(-1.5%, -1%, 0); }
+  100% { transform: scale(1) translate3d(0, 0, 0); }
+}
+.animate-push-in {
+  animation: slowPushIn 18s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* Dish poster loop effect on hover/tap */
+@keyframes dishPanLoop {
+  0% { transform: scale(1.04) translateX(-2%); }
+  50% { transform: scale(1.14) translateX(2%); }
+  100% { transform: scale(1.04) translateX(-2%); }
+}
+.poster-loop-active {
+  animation: dishPanLoop 3.4s ease-in-out infinite;
+}
+
+/* Camera shake punch (add-to-bag / error) */
+@keyframes cameraShake {
+  0% { transform: translate3d(0, 0, 0); }
+  20% { transform: translate3d(-6px, 3px, 0); }
+  40% { transform: translate3d(6px, -4px, 0); }
+  60% { transform: translate3d(-4px, -2px, 0); }
+  80% { transform: translate3d(3px, 2px, 0); }
+  100% { transform: translate3d(0, 0, 0); }
+}
+.animate-camera-shake {
+  animation: cameraShake 0.34s linear;
+}
+
+/* Marquee strip (sharp horizontal poster rail) */
 @keyframes marqueeLeft {
   0% { transform: translateX(0%); }
   100% { transform: translateX(-50%); }
 }
-@keyframes marqueeRight {
-  0% { transform: translateX(-50%); }
-  100% { transform: translateX(0%); }
-}
 .animate-marquee-left {
   display: flex;
   width: max-content;
-  animation: marqueeLeft 30s linear infinite;
+  animation: marqueeLeft 32s linear infinite;
 }
-.animate-marquee-right {
-  display: flex;
-  width: max-content;
-  animation: marqueeRight 34s linear infinite;
-}
-.marquee-wrapper:hover .animate-marquee-left,
-.marquee-wrapper:hover .animate-marquee-right {
+.marquee-wrapper:hover .animate-marquee-left {
   animation-play-state: paused;
 }
 
-/* Voice mic pulse */
-@keyframes micGlow {
-  0% { box-shadow: 0 0 0 0 rgba(255, 201, 0, 0.7); }
-  70% { box-shadow: 0 0 0 14px rgba(255, 201, 0, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(255, 201, 0, 0); }
+/* Word cut-in sequence on hero headline */
+@keyframes wordCutIn {
+  0% { opacity: 0; transform: translateY(28px); }
+  100% { opacity: 1; transform: translateY(0); }
 }
-.mic-active {
-  animation: micGlow 1.2s infinite;
+.word-cut-1 { animation: wordCutIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both; }
+.word-cut-2 { animation: wordCutIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) 0.24s both; }
+.word-cut-3 { animation: wordCutIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) 0.40s both; }
+
+/* Three animated typing bars */
+@keyframes typingBar {
+  0%, 100% { transform: scaleY(0.35); opacity: 0.45; }
+  50% { transform: scaleY(1); opacity: 1; }
+}
+.typing-bar-1 { animation: typingBar 0.75s ease-in-out infinite; }
+.typing-bar-2 { animation: typingBar 0.75s ease-in-out 0.16s infinite; }
+.typing-bar-3 { animation: typingBar 0.75s ease-in-out 0.32s infinite; }
+
+/* End-credits scroll reveal for checkout */
+@keyframes creditsRoll {
+  0% { opacity: 0; transform: translateY(36px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+.animate-credits-roll {
+  animation: creditsRoll 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-/* Playful burger bounce */
-@keyframes burgerBounce {
-  0%, 100% { transform: translateY(0px) scaleX(1) scaleY(1) rotate(-2deg); }
-  35% { transform: translateY(-14px) scaleX(0.96) scaleY(1.04) rotate(2deg); }
-  55% { transform: translateY(2px) scaleX(1.05) scaleY(0.95) rotate(-1deg); }
-  70% { transform: translateY(-4px) scaleX(0.99) scaleY(1.01) rotate(1deg); }
+/* Reaction burst for watch party */
+@keyframes burstPop {
+  0% { opacity: 1; transform: translateY(0) scale(0.9); }
+  100% { opacity: 0; transform: translateY(-48px) scale(1.25); }
 }
-.animate-burger-bounce {
-  animation: burgerBounce 2.8s cubic-bezier(0.36, 0.07, 0.19, 0.97) infinite;
+.animate-burst-pop {
+  animation: burstPop 0.9s ease-out forwards;
 }
 
-/* Pop-bounce when clicked */
-@keyframes burgerPop {
-  0% { transform: scale(1) rotate(0deg); }
-  25% { transform: scale(1.22, 0.82) rotate(-6deg); }
-  55% { transform: scale(0.92, 1.16) rotate(5deg); }
-  80% { transform: scale(1.05, 0.96) rotate(-2deg); }
-  100% { transform: scale(1) rotate(0deg); }
-}
-.animate-burger-pop {
-  animation: burgerPop 0.55s ease-out;
-}
-
-/* Layer-by-layer cheesy burger drop assembly */
+/* Layer-by-layer cheesy burger drop */
 @keyframes dropLayer {
-  0% {
-    opacity: 0;
-    transform: translateY(-90px) scaleX(0.9) scaleY(1.1);
+  0% { opacity: 0; transform: translateY(-60px); }
+  70% { opacity: 1; transform: translateY(5px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+.burger-layer-1 { animation: dropLayer 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.05s both; }
+.burger-layer-2 { animation: dropLayer 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.20s both; }
+.burger-layer-3 { animation: dropLayer 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.36s both; }
+.burger-layer-4 { animation: dropLayer 0.50s cubic-bezier(0.22, 1, 0.36, 1) 0.52s both; }
+.burger-layer-5 { animation: dropLayer 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.68s both; }
+.burger-layer-6 { animation: dropLayer 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.84s both; }
+
+/* View Transition API polish */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 240ms;
+}
+
+/* Respect prefers-reduced-motion strictly */
+@media (prefers-reduced-motion: reduce) {
+  .animate-push-in,
+  .poster-loop-active,
+  .animate-camera-shake,
+  .animate-marquee-left,
+  .animate-title-slam,
+  .animate-letterbox-top,
+  .animate-letterbox-bottom,
+  .word-cut-1,
+  .word-cut-2,
+  .word-cut-3,
+  .typing-bar-1,
+  .typing-bar-2,
+  .typing-bar-3,
+  .animate-credits-roll,
+  .animate-burst-pop,
+  .burger-layer-1,
+  .burger-layer-2,
+  .burger-layer-3,
+  .burger-layer-4,
+  .burger-layer-5,
+  .burger-layer-6 {
+    animation: none !important;
+    transform: none !important;
   }
-  65% {
-    opacity: 1;
-    transform: translateY(8px) scaleX(1.08) scaleY(0.9);
+  .btn-hard:hover:not(:disabled) {
+    transform: none;
   }
-  82% {
-    transform: translateY(-4px) scaleX(0.97) scaleY(1.03);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0px) scaleX(1) scaleY(1);
+  html {
+    scroll-behavior: auto;
   }
 }
 
-.burger-layer-1 { animation: dropLayer 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.05s both; }
-.burger-layer-2 { animation: dropLayer 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.28s both; }
-.burger-layer-3 { animation: dropLayer 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.52s both; }
-.burger-layer-4 { animation: dropLayer 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.76s both; }
-.burger-layer-5 { animation: dropLayer 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.98s both; }
-.burger-layer-6 { animation: dropLayer 0.75s cubic-bezier(0.22, 1, 0.36, 1) 1.22s both; }
-
-@keyframes cheeseDrip {
-  0%, 100% { transform: scaleY(1); }
-  50% { transform: scaleY(1.18); }
-}
-.animate-cheese-drip {
-  transform-origin: top center;
-  animation: cheeseDrip 2.4s ease-in-out infinite;
-}
-
-@keyframes steamRise {
-  0% { opacity: 0; transform: translateY(8px) scaleX(1); }
-  40% { opacity: 0.55; }
-  100% { opacity: 0; transform: translateY(-28px) scaleX(1.3); }
-}
-.animate-steam-1 { animation: steamRise 2.6s ease-out infinite; }
-.animate-steam-2 { animation: steamRise 2.6s ease-out 0.8s infinite; }
-.animate-steam-3 { animation: steamRise 2.6s ease-out 1.5s infinite; }
-
-@keyframes floatSlow {
-  0%, 100% { transform: translateY(0px) rotate(0deg); }
-  50% { transform: translateY(-10px) rotate(2deg); }
-}
-@keyframes floatAlt {
-  0%, 100% { transform: translateY(0px) rotate(0deg); }
-  50% { transform: translateY(9px) rotate(-2deg); }
-}
-.animate-float-slow { animation: floatSlow 5.2s ease-in-out infinite; }
-.animate-float-alt { animation: floatAlt 5.9s ease-in-out infinite; }
-
-/* Chunky neo-modern shadow cards */
-.chunky-card {
-  box-shadow: 0 10px 0 0 rgba(0, 0, 0, 0.55);
-}
-.chunky-btn {
-  box-shadow: 0 4px 0 0 rgba(0, 0, 0, 0.65);
-  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.14s ease;
-}
-.chunky-btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 0 0 rgba(0, 0, 0, 0.7);
-}
-.chunky-btn:active {
-  transform: translateY(2px);
-  box-shadow: 0 2px 0 0 rgba(0, 0, 0, 0.6);
-}
-
-/* Editorial dot-grid dark canvas texture */
-.bg-food-grid {
-  background-color: #0B0D0B;
-  background-image:
-    radial-gradient(circle at 12% 10%, rgba(255, 94, 26, 0.11), transparent 34%),
-    radial-gradient(circle at 88% 18%, rgba(255, 201, 0, 0.09), transparent 32%),
-    radial-gradient(circle at 50% 92%, rgba(0, 200, 83, 0.09), transparent 36%),
-    radial-gradient(rgba(255, 247, 230, 0.055) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 100% 100%, 24px 24px;
-}
-
-/* Pop-in toast for Added to Cart */
-@keyframes toastPopIn {
-  0% { opacity: 0; transform: translate(-50%, -22px) scale(0.88); }
-  65% { opacity: 1; transform: translate(-50%, 4px) scale(1.03); }
-  100% { opacity: 1; transform: translate(-50%, 0) scale(1); }
-}
-.animate-toast-pop {
-  animation: toastPopIn 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-@keyframes progressShrink {
-  0% { width: 100%; }
-  100% { width: 0%; }
-}
-.animate-progress-shrink {
-  animation: progressShrink 3.6s linear forwards;
-}
-
-@keyframes bagPulse {
-  0% { transform: scale(1); }
-  35% { transform: scale(1.18) rotate(-3deg); }
-  70% { transform: scale(0.95) rotate(2deg); }
-  100% { transform: scale(1); }
-}
-.animate-bag-pulse {
-  animation: bagPulse 0.48s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-@keyframes itemSlideIn {
-  0% { opacity: 0; transform: translateX(18px) scale(0.96); }
-  100% { opacity: 1; transform: translateX(0) scale(1); }
-}
-.animate-item-in {
-  animation: itemSlideIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-@keyframes drawerIn {
-  0% { opacity: 0; transform: translateX(100%); }
-  100% { opacity: 1; transform: translateX(0); }
-}
-.animate-drawer-in {
-  animation: drawerIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-/* Gourmet ticket perforated separator */
-.ticket-divider {
-  border-top: 2px dashed rgba(255, 201, 0, 0.35);
+/* Hard-disable any Next dev badge leftover just in case */
+nextjs-portal {
+  display: none !important;
 }

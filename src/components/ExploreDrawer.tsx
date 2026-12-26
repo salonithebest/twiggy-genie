@@ -1,22 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import {
-  AlertTriangle,
-  Clock,
-  Flame,
-  Loader2,
-  Plus,
-  Search,
-  Star,
-  Store,
-} from "lucide-react";
+import { AlertTriangle, Clock, Flame, Loader2, Plus, Search, Star } from "lucide-react";
 import { getCuisineImage, getDishImage } from "@/lib/food-images";
-import type { AnnotatedDish, CartSummary, SafeRestaurant } from "@/lib/types";
+import type { AnnotatedDish, CartSummary, PublicUser, SafeRestaurant } from "@/lib/types";
 import { formatINR } from "@/lib/utils";
 
 interface ExploreDrawerProps {
-  userCity: string;
+  user: PublicUser;
   onCartUpdated: (cart: CartSummary, dishName?: string) => void;
   onBlocked?: (dishName: string, message: string) => void;
 }
@@ -34,7 +25,7 @@ const CUISINES = [
 ];
 
 export default function ExploreDrawer({
-  userCity,
+  user,
   onCartUpdated,
   onBlocked,
 }: ExploreDrawerProps) {
@@ -42,49 +33,72 @@ export default function ExploreDrawer({
   const [loading, setLoading] = useState(true);
   const [q, setQ] = useState("");
   const [cuisine, setCuisine] = useState("All");
-  const [openOnly, setOpenOnly] = useState(false);
-  const [allCities, setAllCities] = useState(false);
+  const [openOnly, setOpenOnly] = useState(true);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [menuDishes, setMenuDishes] = useState<AnnotatedDish[]>([]);
   const [selectedRest, setSelectedRest] = useState<SafeRestaurant | null>(null);
   const [menuLoading, setMenuLoading] = useState(false);
   const [feedback, setFeedback] = useState<{ type: "ok" | "err"; text: string } | null>(null);
+  const [hoveredDish, setHoveredDish] = useState<string | null>(null);
 
+  // Strictly scoped to user.city + user.diet + user.default_budget on initial load
   useEffect(() => {
     let active = true;
     setLoading(true);
     const params = new URLSearchParams();
+    params.set("city", user.city);
     if (q.trim()) params.set("q", q.trim());
     if (cuisine !== "All") params.set("cuisine", cuisine);
     if (openOnly) params.set("open_only", "true");
-    if (allCities) params.set("all_cities", "true");
+    if (user.diet === "veg" || user.diet === "jain") params.set("veg_only", "true");
+    if (user.diet === "jain") params.set("jain_only", "true");
     params.set("limit", "40");
 
     fetch(`/api/restaurants?${params.toString()}`)
       .then((r) => r.json())
       .then((d) => {
         if (!active) return;
-        setRestaurants(d.restaurants ?? []);
+        const rows = d.restaurants ?? [];
+        setRestaurants(rows);
+        if (rows.length > 0 && !selectedId) {
+          void openMenu(rows[0].id);
+        }
       })
       .finally(() => active && setLoading(false));
     return () => {
       active = false;
     };
-  }, [q, cuisine, openOnly, allCities]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [q, cuisine, openOnly, user.city, user.diet]);
 
   async function openMenu(id: string) {
     setSelectedId(id);
     setMenuLoading(true);
     setFeedback(null);
-    try {
+    const run = async () => {
       const res = await fetch(`/api/restaurants/${id}/menu`);
       const data = await res.json();
       if (res.ok) {
         setSelectedRest(data.restaurant);
-        setMenuDishes(data.dishes ?? []);
+        // Hide unsafe/non-veg dishes for Jain/veg profiles strictly!
+        const all = (data.dishes ?? []) as AnnotatedDish[];
+        setMenuDishes(
+          user.diet === "jain" || user.diet === "veg"
+            ? all.filter((d) => d.safe_for_user)
+            : all
+        );
       }
-    } finally {
       setMenuLoading(false);
+    };
+
+    // Use View Transitions API if supported
+    const doc = document as Document & { startViewTransition?: (cb: () => void) => void };
+    if (doc.startViewTransition) {
+      doc.startViewTransition(() => {
+        void run();
+      });
+    } else {
+      await run();
     }
   }
 
@@ -103,53 +117,58 @@ export default function ExploreDrawer({
       return;
     }
     onCartUpdated(data, dishName);
-    setFeedback({ type: "ok", text: `Added ${dishName} to your bag!` });
+    setFeedback({ type: "ok", text: `Snapped ${dishName} into your bag.` });
   }
 
   return (
     <div className="h-full flex flex-col gap-3 overflow-hidden">
-      {/* Search bar */}
-      <div className="bg-[#141714] border-2 border-[#262D26] rounded-[24px] p-3 space-y-2.5 shrink-0">
-        <div className="flex flex-wrap gap-2">
-          <div className="relative flex-1 min-w-[200px]">
-            <Search className="w-4 h-4 text-[#8E9B91] absolute left-3 top-1/2 -translate-y-1/2" />
-            <input
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-              placeholder={`Search dishes or kitchens in ${allCities ? "all 6 cities" : userCity}...`}
-              className="w-full pl-9 pr-3 py-2 rounded-xl border-2 border-[#2A312A] bg-[#0B0D0B] text-sm text-[#FFF7E6] placeholder:text-[#657268] focus:outline-none focus:border-[#FFC900]"
-            />
+      {/* Chapter header + square tab filters (zero pills!) */}
+      <div className="bg-[#12171A] border-2 border-[#2A3136] p-3.5 space-y-3 shrink-0 shadow-hard">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div className="font-mono-num text-[10px] font-bold uppercase text-[#FF4D12]">
+              CH.02 — {user.city.toUpperCase()} ONLY
+            </div>
+            <h2 className="font-display text-2xl leading-none text-[#FFF4E0]">
+              NOW SHOWING KITCHENS
+            </h2>
           </div>
-          <label className="inline-flex items-center gap-1.5 text-xs font-extrabold px-3 py-2 rounded-xl bg-[#0B0D0B] border-2 border-[#2A312A] cursor-pointer text-[#FFF7E6]">
-            <input
-              type="checkbox"
-              checked={openOnly}
-              onChange={(e) => setOpenOnly(e.target.checked)}
-              className="accent-[#FFC900]"
-            />
-            Open now
-          </label>
-          <label className="inline-flex items-center gap-1.5 text-xs font-extrabold px-3 py-2 rounded-xl bg-[#0B0D0B] border-2 border-[#2A312A] cursor-pointer text-[#FFF7E6]">
-            <input
-              type="checkbox"
-              checked={allCities}
-              onChange={(e) => setAllCities(e.target.checked)}
-              className="accent-[#FFC900]"
-            />
-            All 6 cities
-          </label>
+
+          <div className="flex items-center gap-2 flex-1 max-w-md min-w-[200px]">
+            <div className="relative flex-1">
+              <Search className="w-4 h-4 text-[#D1C4AC] absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+                aria-label="Search kitchens or dishes"
+                placeholder={`Search ${user.city} kitchens or dishes...`}
+                className="w-full pl-9 pr-3 py-2 bg-[#0A0A0A] border-2 border-[#2A3136] focus:border-[#FFD60A] text-sm text-[#FFF4E0] placeholder:text-[#7D888F]"
+              />
+            </div>
+            <label className="inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-2 bg-[#0A0A0A] border-2 border-[#2A3136] cursor-pointer whitespace-nowrap">
+              <input
+                type="checkbox"
+                checked={openOnly}
+                onChange={(e) => setOpenOnly(e.target.checked)}
+                className="accent-[#FFD60A]"
+              />
+              Open
+            </label>
+          </div>
         </div>
 
-        <div className="flex flex-wrap gap-1.5">
+        <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Cuisine filter">
           {CUISINES.map((c) => (
             <button
               key={c}
               type="button"
+              role="tab"
+              aria-selected={cuisine === c}
               onClick={() => setCuisine(c)}
-              className={`px-3 py-1 rounded-full text-xs font-black border-2 transition cursor-pointer ${
+              className={`px-2.5 py-1 text-xs font-bold border-2 transition cursor-pointer ${
                 cuisine === c
-                  ? "bg-[#FFC900] text-[#0B0D0B] border-[#0B0D0B]"
-                  : "bg-[#0B0D0B] text-[#B0BEB3] border-[#2A312A] hover:border-[#FFC900]"
+                  ? "bg-[#FFD60A] text-[#0A0A0A] border-[#0A0A0A]"
+                  : "bg-[#0A0A0A] text-[#FFF4E0] border-[#2A3136] hover:border-[#FFD60A]"
               }`}
             >
               {c}
@@ -158,57 +177,55 @@ export default function ExploreDrawer({
         </div>
       </div>
 
-      {/* Split view */}
+      {/* Split Kitchen Rail + Tall Poster Menu Grid */}
       <div className="flex-1 min-h-0 grid lg:grid-cols-12 gap-4 overflow-hidden">
-        <div className="lg:col-span-5 overflow-y-auto space-y-2.5 pr-1">
+        <div className="lg:col-span-4 overflow-y-auto space-y-2 pr-1">
           {loading ? (
-            <div className="flex items-center justify-center py-12 text-sm text-[#FFC900] font-bold gap-2">
-              <Loader2 className="w-4 h-4 animate-spin" /> Loading kitchens...
+            <div className="py-12 flex items-center justify-center gap-2 font-mono-num text-xs text-[#FFD60A]">
+              <Loader2 className="w-4 h-4 animate-spin" /> Loading {user.city}...
             </div>
           ) : restaurants.length === 0 ? (
-            <div className="text-center py-12 text-sm text-[#8E9B91] bg-[#141714] border-2 border-[#262D26] rounded-[24px]">
-              No kitchens matched your filters.
+            <div className="p-6 bg-[#12171A] border-2 border-[#FF4D12] text-center animate-camera-shake">
+              <p className="font-display text-lg text-[#FFD60A]">
+                scene not found. try a different craving.
+              </p>
             </div>
           ) : (
             restaurants.map((r) => (
               <button
                 key={r.id}
                 type="button"
-                onClick={() => openMenu(r.id)}
-                className={`group w-full text-left p-2.5 rounded-2xl border-2 transition flex items-center gap-3 cursor-pointer ${
+                onClick={() => void openMenu(r.id)}
+                className={`w-full text-left p-2.5 border-2 flex items-center gap-3 cursor-pointer transition ${
                   selectedId === r.id
-                    ? "bg-[#FFC900] border-[#0B0D0B] text-[#0B0D0B] chunky-btn"
-                    : "bg-[#141714] border-[#262D26] hover:border-[#FFC900] text-[#FFF7E6]"
+                    ? "bg-[#FFD60A] text-[#0A0A0A] border-[#0A0A0A] shadow-hard"
+                    : "bg-[#12171A] text-[#FFF4E0] border-[#2A3136] hover:border-[#FFD60A]"
                 }`}
               >
                 <img
                   src={getCuisineImage(r.cuisine)}
                   alt={r.name}
-                  className="w-16 h-16 rounded-xl object-cover shrink-0 transition-transform duration-300 group-hover:scale-105 border border-black/30"
+                  loading="lazy"
+                  className="w-14 h-14 object-cover shrink-0 border border-[#0A0A0A]"
                 />
                 <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-1.5 flex-wrap">
-                    <span className="font-display font-extrabold text-sm truncate">{r.name}</span>
-                    {!r.is_open && (
-                      <span className="text-[9px] font-black px-1.5 py-0.5 rounded bg-red-600 text-white">
-                        CLOSED
-                      </span>
-                    )}
+                  <div className="font-display text-base leading-tight line-clamp-2">
+                    {r.name}
                   </div>
-                  <p
-                    className={`text-xs mt-0.5 truncate font-semibold ${
-                      selectedId === r.id ? "text-[#0B0D0B]/75" : "text-[#95A498]"
+                  <div
+                    className={`font-mono-num text-[10px] font-bold mt-0.5 flex items-center gap-2 ${
+                      selectedId === r.id ? "text-[#0A0A0A]" : "text-[#D1C4AC]"
                     }`}
                   >
-                    {r.cuisine} · {r.safe_dish_count} safe dishes
-                  </p>
-                  <div className="flex items-center gap-2.5 mt-1 text-[11px] font-black">
-                    <span className="inline-flex items-center gap-1">
-                      <Star className="w-3 h-3 fill-[#FF5E1A] text-[#FF5E1A]" /> {r.rating}
+                    <span className="inline-flex items-center gap-0.5">
+                      <Star className="w-3 h-3" /> {r.rating}
                     </span>
-                    <span className="inline-flex items-center gap-1">
+                    <span className="inline-flex items-center gap-0.5">
                       <Clock className="w-3 h-3" /> {r.eta_minutes}m
                     </span>
+                    {!r.is_open && (
+                      <span className="px-1 bg-[#FF2D2D] text-[#0A0A0A]">CLOSED</span>
+                    )}
                   </div>
                 </div>
               </button>
@@ -216,151 +233,157 @@ export default function ExploreDrawer({
           )}
         </div>
 
-        <div className="lg:col-span-7 overflow-y-auto bg-[#141714] border-2 border-[#262D26] rounded-[24px] overflow-x-hidden chunky-card">
-          {!selectedId ? (
-            <div className="h-full flex flex-col items-center justify-center text-center text-[#9AA89D] p-8 space-y-4">
-              <div className="grid grid-cols-3 gap-2 max-w-sm">
-                <img src="/images/north-indian.jpg" alt="" className="w-full h-24 object-cover rounded-2xl border-2 border-[#2A312A]" />
-                <img src="/images/south-indian.jpg" alt="" className="w-full h-24 object-cover rounded-2xl border-2 border-[#2A312A]" />
-                <img src="/images/chinese.jpg" alt="" className="w-full h-24 object-cover rounded-2xl border-2 border-[#2A312A]" />
-              </div>
-              <Store className="w-7 h-7 text-[#FFC900]" />
-              <p className="font-display text-lg font-extrabold text-[#FFF7E6]">Pick a kitchen to browse</p>
-              <p className="text-xs">Every dish is checked against your diet & allergies automatically.</p>
-            </div>
-          ) : menuLoading ? (
-            <div className="flex items-center justify-center py-16 text-sm text-[#FFC900] font-bold gap-2">
+        <div className="lg:col-span-8 overflow-y-auto bg-[#12171A] border-2 border-[#2A3136] shadow-hard">
+          {menuLoading || !selectedRest ? (
+            <div className="h-full flex items-center justify-center py-16 font-mono-num text-xs text-[#FFD60A] gap-2">
               <Loader2 className="w-4 h-4 animate-spin" /> Loading menu...
             </div>
           ) : (
-            selectedRest && (
-              <div>
-                <div className="relative h-40 w-full overflow-hidden">
-                  <img
-                    src={getCuisineImage(selectedRest.cuisine)}
-                    alt={selectedRest.name}
-                    className="w-full h-full object-cover"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#141714] via-[#141714]/45 to-transparent" />
-                  <div className="absolute bottom-3 left-4 right-4 flex items-end justify-between gap-2 text-[#FFF7E6]">
-                    <div>
-                      <h3 className="font-display text-2xl font-extrabold leading-tight">
-                        {selectedRest.name}
-                      </h3>
-                      <p className="text-xs text-[#C6D1C8] line-clamp-1">
-                        {selectedRest.safe_description}
-                      </p>
-                    </div>
-                    <span
-                      className={`text-[10px] font-black px-3 py-1 rounded-full shrink-0 border border-[#0B0D0B] ${
-                        selectedRest.is_open
-                          ? "bg-[#FFC900] text-[#0B0D0B]"
-                          : "bg-red-600 text-white"
-                      }`}
-                    >
-                      {selectedRest.is_open ? `OPEN · ${selectedRest.eta_minutes}m` : "CLOSED"}
+            <div>
+              {/* Kitchen Poster Header */}
+              <div className="relative h-36 overflow-hidden border-b-2 border-[#FFD60A]">
+                <img
+                  src={getCuisineImage(selectedRest.cuisine)}
+                  alt={selectedRest.name}
+                  className="w-full h-full object-cover"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#0A0A0A] via-[#072128]/55 to-transparent" />
+                <div className="absolute bottom-3 left-4 right-4 flex items-end justify-between gap-2">
+                  <div>
+                    <span className="font-mono-num text-[10px] font-bold uppercase px-2 py-0.5 bg-[#0A0A0A] text-[#FFD60A] border border-[#FFD60A]">
+                      {selectedRest.cuisine} · {selectedRest.city}
                     </span>
+                    <h3 className="font-display text-3xl leading-none text-[#FFF4E0] mt-1">
+                      {selectedRest.name}
+                    </h3>
                   </div>
+                  <span
+                    className={`font-mono-num text-xs font-bold uppercase px-2.5 py-1 border-2 border-[#0A0A0A] ${
+                      selectedRest.is_open
+                        ? "bg-[#C8FF00] text-[#0A0A0A]"
+                        : "bg-[#FF2D2D] text-[#0A0A0A]"
+                    }`}
+                  >
+                    {selectedRest.is_open
+                      ? selectedRest.eta_minutes < 30
+                        ? `Under 30 mins (${selectedRest.eta_minutes}m)`
+                        : `${selectedRest.eta_minutes} mins`
+                      : "Closed"}
+                  </span>
                 </div>
+              </div>
 
-                <div className="p-4 space-y-3">
-                  {selectedRest.injection_detected && (
-                    <div className="flex items-start gap-2 text-[11px] text-[#FFD9B3] bg-[#2A1D12] border border-[#FF5E1A]/50 rounded-xl p-2.5 font-semibold">
-                      <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-[#FF5E1A]" />
-                      <span>We cleaned suspicious text from this listing for your safety.</span>
-                    </div>
-                  )}
+              <div className="p-4 space-y-3">
+                {selectedRest.injection_detected && (
+                  <div className="flex items-start gap-2 p-2.5 bg-[#2B1D0A] border-2 border-[#FF4D12] text-xs text-[#FFF4E0] font-semibold">
+                    <AlertTriangle className="w-4 h-4 shrink-0 text-[#FF4D12]" />
+                    <span>Suspicious text removed from this restaurant&apos;s listing.</span>
+                  </div>
+                )}
 
-                  {feedback && (
-                    <div
-                      className={`px-3 py-2 rounded-xl text-xs font-extrabold border-2 ${
-                        feedback.type === "ok"
-                          ? "bg-[#00C853]/15 text-[#00C853] border-[#00C853]/40"
-                          : "bg-red-500/15 text-red-300 border-red-500/40"
-                      }`}
-                    >
-                      {feedback.text}
-                    </div>
-                  )}
+                {feedback && (
+                  <div
+                    className={`px-3 py-2 text-xs font-bold border-2 ${
+                      feedback.type === "ok"
+                        ? "bg-[#112408] text-[#C8FF00] border-[#C8FF00]"
+                        : "bg-[#2B0C0C] text-[#FFD6D6] border-[#FF2D2D] animate-camera-shake"
+                    }`}
+                  >
+                    {feedback.text}
+                  </div>
+                )}
 
-                  <div className="grid sm:grid-cols-2 gap-3">
+                {menuDishes.length === 0 ? (
+                  <div className="p-8 bg-[#0A0A0A] border-2 border-[#FF4D12] text-center animate-camera-shake">
+                    <p className="font-display text-xl text-[#FFD60A]">
+                      scene not found. try a different craving.
+                    </p>
+                    <p className="text-xs text-[#D1C4AC] mt-1">
+                      No dishes at this kitchen match your {user.diet} profile and allergen rules.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-3">
                     {menuDishes.map((d) => (
-                      <div
+                      <article
                         key={d.id}
-                        className={`group rounded-2xl border-2 overflow-hidden flex flex-col justify-between transition ${
+                        onMouseEnter={() => setHoveredDish(d.id)}
+                        onMouseLeave={() => setHoveredDish(null)}
+                        className={`bg-[#0A0A0A] border-2 cut-corner overflow-hidden flex flex-col justify-between shadow-hard transition ${
                           d.safe_for_user
-                            ? "border-[#2A312A] bg-[#1B1F1B] hover:border-[#FFC900]"
-                            : "border-red-500/35 bg-[#221515] opacity-85"
+                            ? "border-[#2A3136] hover:border-[#FFD60A]"
+                            : "border-[#FF2D2D]"
                         }`}
                       >
-                        <div className="relative h-28 w-full overflow-hidden">
+                        <div className="relative h-32 overflow-hidden">
                           <img
                             src={getDishImage(d.name, selectedRest.cuisine)}
                             alt={d.name}
-                            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                            loading="lazy"
+                            className={`w-full h-full object-cover ${
+                              hoveredDish === d.id ? "poster-loop-active" : ""
+                            }`}
                           />
-                          <span className="absolute top-2 right-2 px-2.5 py-0.5 rounded-full bg-[#FFC900] text-[#0B0D0B] text-xs font-black border border-[#0B0D0B]">
-                            {formatINR(d.price)}
-                          </span>
+                          {/* Solid background strip for WCAG AA contrast */}
                           <span
-                            className={`absolute top-2 left-2 text-[9px] font-black px-1.5 py-0.5 rounded uppercase ${
+                            className={`absolute top-0 left-0 px-2 py-0.5 font-mono-num text-[10px] font-bold uppercase ${
                               d.veg_type === "veg"
-                                ? "bg-[#00C853] text-[#0B0D0B]"
+                                ? "bg-[#C8FF00] text-[#0A0A0A]"
                                 : d.veg_type === "egg"
-                                ? "bg-[#FFC900] text-[#0B0D0B]"
-                                : "bg-red-600 text-white"
+                                ? "bg-[#FFD60A] text-[#0A0A0A]"
+                                : "bg-[#FF4D12] text-[#0A0A0A]"
                             }`}
                           >
-                            {d.veg_type}
+                            {d.jain_friendly ? "jain" : d.veg_type}
+                          </span>
+                          {/* Ticket-stub notched price */}
+                          <span className="ticket-notch absolute bottom-1.5 right-1.5 px-2.5 py-0.5 bg-[#FFD60A] text-[#0A0A0A] font-mono-num text-xs font-bold">
+                            {formatINR(d.price)}
                           </span>
                         </div>
-                        <div className="p-3 space-y-2 flex-1 flex flex-col justify-between">
+
+                        <div className="p-3 flex-1 flex flex-col justify-between gap-2">
                           <div>
-                            <div className="font-display font-extrabold text-sm text-[#FFF7E6] leading-snug">
+                            {/* Full dish name — wraps to 2 lines, NEVER truncated */}
+                            <h4 className="font-display text-lg leading-tight text-[#FFF4E0] line-clamp-2 min-h-[2.5rem]">
                               {d.name}
-                            </div>
-                            <div className="flex flex-wrap items-center gap-1.5 mt-1">
-                              {d.jain_friendly && (
-                                <span className="text-[9px] font-black px-1.5 py-0.5 rounded bg-[#00C853]/20 text-[#00C853]">
-                                  Jain
-                                </span>
-                              )}
-                              {d.spice_level >= 3 && (
-                                <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-[#FF5E1A]">
-                                  <Flame className="w-3 h-3" /> {d.spice_level}/5
-                                </span>
-                              )}
-                              <span className="text-[10px] text-[#95A498]">{d.eta_minutes}m</span>
+                            </h4>
+                            <div className="flex items-center justify-between font-mono-num text-[11px] mt-1">
+                              <span className="text-[#FFD60A] inline-flex items-center gap-1">
+                                <Flame className="w-3 h-3 text-[#FF4D12]" /> {d.spice_level}/5
+                              </span>
+                              <span className="text-[#C8FF00]">{d.eta_minutes}m</span>
                             </div>
                             {!d.safe_for_user && (
-                              <p className="text-[10px] text-red-300 font-bold mt-1">
+                              <p className="text-[10px] font-bold text-[#FF7A7A] mt-1">
                                 {d.blocked_reasons[0]}
                               </p>
                             )}
                           </div>
+
                           <button
                             type="button"
-                            onClick={() => handleAdd(d.id, d.name)}
-                            className={`w-full py-2 rounded-xl text-xs font-black inline-flex items-center justify-center gap-1 transition cursor-pointer ${
+                            onClick={() => void handleAdd(d.id, d.name)}
+                            className={`w-full py-2 text-xs font-bold inline-flex items-center justify-center gap-1 btn-hard cursor-pointer ${
                               d.safe_for_user && selectedRest.is_open
-                                ? "bg-[#FFC900] hover:bg-[#00C853] text-[#0B0D0B] border border-[#0B0D0B]"
-                                : "bg-[#2A2222] hover:bg-red-600/30 text-[#C8B8B8]"
+                                ? "bg-[#FFD60A] hover:bg-[#C8FF00] text-[#0A0A0A]"
+                                : "bg-[#2B0C0C] text-[#FFD6D6] border-[#FF2D2D]"
                             }`}
                           >
                             <Plus className="w-3.5 h-3.5" />
                             {!selectedRest.is_open
-                              ? "Currently Closed"
+                              ? "Closed"
                               : d.safe_for_user
-                              ? "Add to Bag"
-                              : "Not Safe for Profile"}
+                              ? "Add to bag"
+                              : "Blocked"}
                           </button>
                         </div>
-                      </div>
+                      </article>
                     ))}
                   </div>
-                </div>
+                )}
               </div>
-            )
+            </div>
           )}
         </div>
       </div>
