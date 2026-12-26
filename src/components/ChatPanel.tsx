@@ -21,6 +21,7 @@ import { ALL_FOOD_GALLERY } from "@/lib/food-images";
 import type { ContextualSuggestionBundle } from "@/lib/suggestions";
 import type { CartSummary, ChatMessageTrace, OrderRecord, PublicUser } from "@/lib/types";
 import AnimatedBurger from "./AnimatedBurger";
+import MoodHeadline from "./MoodHeadline";
 import OrderTrackerCard from "./OrderTrackerCard";
 
 interface UIMessage {
@@ -415,20 +416,16 @@ export default function ChatPanel({
       <div ref={scrollRef} className="flex-1 overflow-y-auto px-4 sm:px-5 py-4 space-y-4">
         {messages.length === 0 ? (
           <div className="max-w-3xl mx-auto space-y-5">
-            {/* Chunky Dark Hero Banner with Self-Assembling Cheesy Burger */}
-            <div className="relative rounded-[28px] overflow-hidden bg-gradient-to-br from-[#1B2016] via-[#131712] to-[#24160F] border-2 border-[#FFC900]/40 p-5 sm:p-6">
+            {/* Chunky Dark Hero Banner with Viral MOOD Headline + Self-Assembling Cheesy Burger */}
+            <div className="relative rounded-[28px] overflow-hidden bg-gradient-to-br from-[#1B2016] via-[#131712] to-[#2B0C12] border-2 border-[#FFC900]/45 p-5 sm:p-6">
               <div className="grid sm:grid-cols-12 gap-4 items-center">
-                <div className="sm:col-span-7 space-y-2.5">
+                <div className="sm:col-span-7 space-y-2.5 flex flex-col items-center sm:items-start">
                   <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FF5E1A] text-[#0B0D0B] text-[11px] font-black">
                     <Flame className="w-3.5 h-3.5" />
                     {suggestions?.greeting ?? `Hey ${user.name.split(" ")[0]}!`}
                   </div>
-                  <h3 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight leading-[1.02] text-[#FFF7E6]">
-                    Hunger called<span className="text-[#FFC900]">.</span>
-                    <br />
-                    <span className="text-[#FFC900]">Answer hot.</span>
-                  </h3>
-                  <p className="text-xs text-[#C6D1C8] leading-relaxed font-medium">
+                  <MoodHeadline onPickPlate={(p) => void sendMessage(p)} />
+                  <p className="text-xs text-[#C6D1C8] leading-relaxed font-medium text-center sm:text-left">
                     {suggestions?.mood_hint ??
                       `Fresh picks in ${user.city} · tailored for ${user.diet}${
                         user.allergens.length ? ` · skips ${user.allergens.join(", ")}` : ""

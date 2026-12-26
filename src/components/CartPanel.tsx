@@ -18,6 +18,7 @@ import {
 import { getDishImage } from "@/lib/food-images";
 import type { CartSummary, OrderPreviewRecord, OrderRecord, PublicUser } from "@/lib/types";
 import { formatINR } from "@/lib/utils";
+import GroupInvitePopup from "./GroupInvitePopup";
 
 interface CartPanelProps {
   user: PublicUser;
@@ -38,6 +39,7 @@ export default function CartPanel({
   const [highValueAck, setHighValueAck] = useState(false);
   const [groupLink, setGroupLink] = useState<string | null>(null);
   const [groupCode, setGroupCode] = useState<string | null>(null);
+  const [inviteOpen, setInviteOpen] = useState(false);
   const [copied, setCopied] = useState(false);
 
   async function updateQty(dishId: string, quantity: number) {
@@ -137,6 +139,7 @@ export default function CartPanel({
       const fullUrl = `${window.location.origin}${data.share_path}`;
       setGroupLink(fullUrl);
       setGroupCode(data.group.code);
+      setInviteOpen(true);
     } finally {
       setBusy(false);
     }
@@ -231,14 +234,13 @@ export default function CartPanel({
               </button>
             </div>
             <div className="flex gap-1.5">
-              <a
-                href={groupLink}
-                target="_blank"
-                rel="noreferrer"
-                className="flex-1 text-center py-1.5 rounded-lg bg-[#0B0D0B] border border-[#2D362D] text-[11px] font-bold text-[#FFF7E6]"
+              <button
+                type="button"
+                onClick={() => setInviteOpen(true)}
+                className="flex-1 text-center py-1.5 rounded-lg bg-[#6B0A1A] border border-[#FFC900]/50 text-[11px] font-black text-[#FFC900] cursor-pointer hover:bg-[#8A1025] transition"
               >
-                Open
-              </a>
+                Show Invite
+              </button>
               <button
                 type="button"
                 disabled={busy}
@@ -436,6 +438,19 @@ export default function CartPanel({
             </div>
           )}
         </div>
+      )}
+
+      {inviteOpen && groupLink && groupCode && (
+        <GroupInvitePopup
+          groupCode={groupCode}
+          groupLink={groupLink}
+          hostName={user.name}
+          onClose={() => setInviteOpen(false)}
+          onPullItems={async () => {
+            await handleMergeGroup();
+            setInviteOpen(false);
+          }}
+        />
       )}
     </aside>
   );
