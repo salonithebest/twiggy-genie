@@ -1,0 +1,12 @@
+node_modules
+.next
+out
+.env
+.env.local
+.env.*.local
+.twiggy-data
+*.log
+.DS_Store
+eval-results/*.tmp.json
+tsconfig.tsbuildinfo
+next-env.d.ts
