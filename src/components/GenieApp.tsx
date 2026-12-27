@@ -6,6 +6,7 @@ import {
   Flame,
   Loader2,
   LogOut,
+  MapPin,
   MessageSquare,
   Package,
   ShieldCheck,
@@ -24,6 +25,7 @@ import CursorAroma from "./CursorAroma";
 import DishSlideshow, { type SlideshowDish } from "./DishSlideshow";
 import ExploreDrawer from "./ExploreDrawer";
 import LandingTrailer from "./LandingTrailer";
+import LocationPickerModal from "./LocationPickerModal";
 import OrderTrackerCard from "./OrderTrackerCard";
 import ProfileDrawer from "./ProfileDrawer";
 
@@ -38,6 +40,7 @@ export default function GenieApp() {
   const [suggestions, setSuggestions] = useState<ContextualSuggestionBundle | null>(null);
   const [safeDishes, setSafeDishes] = useState<SlideshowDish[]>([]);
   const [profileOpen, setProfileOpen] = useState(false);
+  const [locationOpen, setLocationOpen] = useState(false);
   const [bagDrawerOpen, setBagDrawerOpen] = useState(false);
   const [soundOn, setSoundOn] = useState(false);
   const [aromaOn, setAromaOn] = useState(true);
@@ -230,23 +233,32 @@ export default function GenieApp() {
       {/* Pep Pals Floating Pill Navbar */}
       <header className="px-3 sm:px-5 pt-2.5 pb-2.5 bg-[#FF6500] border-b-[4px] border-[#11110F] shrink-0 z-20">
         <div className="max-w-[1680px] mx-auto px-3 sm:px-4 h-14 rounded-full bg-[#FFFAF0] comic-heavy comic-shadow-sm flex items-center justify-between gap-2 sm:gap-3">
-          <button
-            type="button"
-            onClick={() => setTab("chat")}
-            className="flex items-center gap-2.5 shrink-0 cursor-pointer"
-          >
-            <div className="w-9 h-9 rounded-full bg-[#FF6500] comic-border flex items-center justify-center text-[#FFFAF0]">
-              <UtensilsCrossed className="w-4 h-4 stroke-[2.5]" />
-            </div>
-            <div className="leading-none hidden sm:block text-left">
-              <div className="font-display text-lg tracking-tight text-[#11110F]">
-                TWIGGY<sup className="text-[9px] ml-0.5">TM</sup>
+          <div className="flex items-center gap-2 shrink-0 min-w-0">
+            <button
+              type="button"
+              onClick={() => setTab("chat")}
+              className="flex items-center gap-2 shrink-0 cursor-pointer"
+            >
+              <div className="w-9 h-9 rounded-full bg-[#FF6500] comic-border flex items-center justify-center text-[#FFFAF0]">
+                <UtensilsCrossed className="w-4 h-4 stroke-[2.5]" />
               </div>
-              <div className="text-[10px] text-[#5A5344] font-bold mt-0.5">
-                {user.city} · live kitchens
+              <div className="leading-none hidden sm:block text-left">
+                <div className="font-display text-lg tracking-tight text-[#11110F]">
+                  TWIGGY<sup className="text-[9px] ml-0.5">TM</sup>
+                </div>
               </div>
-            </div>
-          </button>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setLocationOpen(true)}
+              aria-label="Pick delivery location on map"
+              className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#FFC521]/45 hover:bg-[#FFC521] border-2 border-[#11110F] text-[11px] font-extrabold text-[#11110F] cursor-pointer transition max-w-[165px]"
+            >
+              <MapPin className="w-3.5 h-3.5 text-[#E23744] shrink-0" />
+              <span className="truncate">{user.city}</span>
+            </button>
+          </div>
 
           {/* Pill Tab Switcher */}
           <nav
@@ -492,6 +504,33 @@ export default function GenieApp() {
           onSaved={async (u) => {
             setUser(u);
             await loadUserWorkspace(u);
+          }}
+        />
+      )}
+
+      {locationOpen && (
+        <LocationPickerModal
+          currentCity={user.city}
+          currentAddress={user.address}
+          onClose={() => setLocationOpen(false)}
+          onConfirm={async ({ city: nextCity, address: nextAddress }) => {
+            const res = await fetch("/api/auth/me", {
+              method: "PATCH",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ city: nextCity, address: nextAddress }),
+            });
+            if (res.ok) {
+              const data = await res.json();
+              setUser(data.user);
+              await loadUserWorkspace(data.user);
+              showToast({
+                dishName: `Location set to ${nextAddress}`,
+                itemCount: cart?.item_count ?? 0,
+                total: cart?.total ?? 0,
+                kind: "added",
+                message: `Serving live menus from ${nextCity} hub`,
+              });
+            }
           }}
         />
       )}

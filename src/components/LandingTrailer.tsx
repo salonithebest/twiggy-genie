@@ -3,13 +3,14 @@
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { ArrowRight, Flame, Loader2, Sparkles } from "lucide-react";
+import { ArrowRight, Flame, Loader2, MapPin, Sparkles } from "lucide-react";
 import { getDishImage } from "@/lib/food-images";
 import { CITIES, type Diet, type PublicUser } from "@/lib/types";
 import { formatINR } from "@/lib/utils";
 import AnimatedBurger from "./AnimatedBurger";
 import ColdOpen from "./ColdOpen";
 import CursorAroma from "./CursorAroma";
+import LocationPickerModal from "./LocationPickerModal";
 import { PepBasil, PepChilliGreen, PepChilliRed, PepGarlic, PepLemon } from "./PepIngredients";
 import WaveDivider from "./WaveDivider";
 
@@ -104,6 +105,9 @@ const DEMO_TICKETS = [
 export default function LandingTrailer({ onAuthenticated }: LandingTrailerProps) {
   const [introDone, setIntroDone] = useState(false);
   const [city, setCity] = useState<string>("Bengaluru");
+  const [cityLabel, setCityLabel] = useState<string>("Bengaluru");
+  const [customAddress, setCustomAddress] = useState<string>("Bengaluru, India");
+  const [locationOpen, setLocationOpen] = useState(false);
   const [dietFilter, setDietFilter] = useState<Diet>("veg");
   const [dishes, setDishes] = useState<PreviewDish[]>([]);
   const [loadingMenu, setLoadingMenu] = useState(true);
@@ -255,18 +259,15 @@ export default function LandingTrailer({ onAuthenticated }: LandingTrailerProps)
           </div>
 
           <div className="flex items-center gap-2">
-            <select
-              value={city}
-              onChange={(e) => setCity(e.target.value)}
-              aria-label="Choose city"
-              className="hidden sm:block px-3 py-1 rounded-full bg-[#FFFAF0] comic-border text-xs font-extrabold cursor-pointer"
+            <button
+              type="button"
+              onClick={() => setLocationOpen(true)}
+              aria-label="Choose location on map"
+              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FFC521]/45 hover:bg-[#FFC521] comic-border text-xs font-extrabold cursor-pointer transition max-w-[180px]"
             >
-              {CITIES.map((c) => (
-                <option key={c} value={c}>
-                  {c}
-                </option>
-              ))}
-            </select>
+              <MapPin className="w-3.5 h-3.5 text-[#E23744] shrink-0" />
+              <span className="truncate">{cityLabel}</span>
+            </button>
             <button
               type="button"
               onClick={scrollToStart}
@@ -817,11 +818,24 @@ export default function LandingTrailer({ onAuthenticated }: LandingTrailerProps)
             TWIGGY™
           </div>
           <div className="pt-4 border-t-2 border-[#11110F]/25 flex flex-wrap items-center justify-between gap-2 text-xs font-black uppercase text-[#FFFAF0]">
-            <span>6 Indian cities · 120 kitchens</span>
+            <span>All-India map pin · 120 kitchens</span>
             <span>Dinner got company.</span>
           </div>
         </div>
       </footer>
+
+      {locationOpen && (
+        <LocationPickerModal
+          currentCity={city}
+          currentAddress={customAddress}
+          onClose={() => setLocationOpen(false)}
+          onConfirm={({ city: nearestHub, address: nextAddress, label }) => {
+            setCity(nearestHub);
+            setCustomAddress(nextAddress);
+            setCityLabel(label || nearestHub);
+          }}
+        />
+      )}
     </div>
   );
 }

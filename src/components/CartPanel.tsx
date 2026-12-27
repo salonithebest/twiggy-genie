@@ -21,6 +21,7 @@ import { getDishImage } from "@/lib/food-images";
 import type { CartSummary, OrderPreviewRecord, OrderRecord, PublicUser } from "@/lib/types";
 import { formatINR } from "@/lib/utils";
 import GroupInvitePopup from "./GroupInvitePopup";
+import { PepChilliRed } from "./PepIngredients";
 
 interface CartPanelProps {
   user: PublicUser;
@@ -34,10 +35,16 @@ interface CartPanelProps {
   shakeKey?: number;
 }
 
+const SLOT_LABELS = ["FIRST BITE", "MAIN CRUSH", "SWEET / EXTRA"];
+
+/**
+ * Pep Pals-inspired "OPEN THE BAG." Cardboard Tray Box Cart!
+ * Renders molded kraft cardboard tray slots inside a doodle-lined delivery box.
+ * Empty slots display dashed outlines; filled slots drop real dishes right in!
+ */
 export default function CartPanel({
   user,
   cart,
-  safeDishes = [],
   onCartUpdated,
   onOrderPlaced,
   isDrawer = false,
@@ -179,6 +186,8 @@ export default function CartPanel({
   }
 
   const items = cart?.items ?? [];
+  const totalSlots = Math.max(3, items.length);
+  const slotIndexes = Array.from({ length: totalSlots }, (_, i) => i);
   const freeThreshold = 199;
   const remaining = Math.max(0, freeThreshold - (cart?.subtotal ?? 0));
   const freePct = Math.min(100, Math.round(((cart?.subtotal ?? 0) / freeThreshold) * 100));
@@ -187,44 +196,44 @@ export default function CartPanel({
       ? Math.min(100, Math.round((cart.total / cart.default_budget) * 100))
       : 0;
 
-  const emptyPhotos = [
-    safeDishes[0] ? getDishImage(safeDishes[0].name, safeDishes[0].cuisine) : "/images/north-indian.jpg",
-    "/images/south-indian.jpg",
-    "/images/street-food.jpg",
-    "/images/desserts.jpg",
-  ];
-
   return (
     <aside
       key={shakeKey > 0 ? `bag-${shakeKey}` : "bag-static"}
-      className={`h-full flex flex-col bg-[#FFFFFF] overflow-hidden ${
+      className={`h-full flex flex-col bg-[#FF6500] overflow-hidden ${
         isDrawer
           ? "w-full border-l-[4px] border-[#11110F]"
           : "rounded-3xl comic-heavy comic-shadow"
       }`}
     >
-      {/* Header */}
-      <div className="px-4 sm:px-5 py-3 bg-[#FFC521] border-b-[3px] border-[#11110F] flex items-center justify-between gap-2 shrink-0">
-        <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-full bg-[#FFFAF0] comic-border text-[#11110F] flex items-center justify-center">
-            <ShoppingBag className="w-4 h-4 stroke-[2.5]" />
+      {/* Signature Pep Pals "OPEN THE BAG." Header */}
+      <div className={`px-4 ${isDrawer ? "pt-5 pb-4" : "pt-3.5 pb-2.5"} flex items-start justify-between gap-2 shrink-0`}>
+        <div>
+          <div className="flex items-center gap-2">
+            <span className="font-display text-xs uppercase tracking-wider text-[#11110F]">
+              TWIGGY™
+            </span>
+            <span className="px-2 py-0.5 rounded-full bg-[#11110F] text-[#FFC521] font-mono-num text-[10px] font-extrabold">
+              {cart?.item_count ?? 0} / {totalSlots} FILLED
+            </span>
           </div>
-          <div>
-            <h2 className="font-display text-base text-[#11110F] leading-none">Your Bag</h2>
-            <p className="font-mono-num text-[11px] font-bold text-[#11110F]/80 mt-0.5">
-              {cart?.item_count ?? 0} item{(cart?.item_count ?? 0) === 1 ? "" : "s"}
-              {cart && cart.eta_minutes > 0 ? ` · ${cart.eta_minutes}m` : ""}
-            </p>
-          </div>
+          <h2
+            className={`font-display uppercase text-[#11110F] leading-[0.9] mt-1 -rotate-2 origin-left ${
+              isDrawer ? "text-4xl sm:text-5xl" : "text-2xl sm:text-3xl"
+            }`}
+          >
+            OPEN
+            {isDrawer ? <br /> : " "}
+            THE BAG.
+          </h2>
         </div>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1.5 shrink-0">
           {items.length > 0 && (
             <button
               type="button"
               disabled={busy}
               onClick={clearAll}
-              className="px-2.5 py-1 rounded-full bg-[#FFFAF0] hover:bg-[#FE1701] hover:text-[#FFFAF0] border-2 border-[#11110F] text-[11px] font-extrabold text-[#11110F] cursor-pointer transition"
+              className="px-2.5 py-1 rounded-full bg-[#FFFAF0] hover:bg-[#FE1701] hover:text-[#FFFAF0] border-2 border-[#11110F] text-[10px] font-extrabold uppercase text-[#11110F] cursor-pointer transition"
             >
               Clear
             </button>
@@ -233,8 +242,8 @@ export default function CartPanel({
             <button
               type="button"
               onClick={onExpandFull}
-              aria-label="Expand full bag drawer"
-              className="p-2 rounded-full bg-[#FFFAF0] hover:bg-[#11110F] text-[#11110F] hover:text-[#FFFAF0] border-2 border-[#11110F] cursor-pointer transition"
+              aria-label="Open full cardboard bag box"
+              className="p-2 rounded-full bg-[#FFFAF0] hover:bg-[#FFC521] border-2 border-[#11110F] text-[#11110F] cursor-pointer transition"
             >
               <Maximize2 className="w-3.5 h-3.5" />
             </button>
@@ -244,22 +253,22 @@ export default function CartPanel({
               type="button"
               onClick={onCloseDrawer}
               aria-label="Close bag drawer"
-              className="p-2 rounded-full bg-[#FFFAF0] hover:bg-[#FE1701] text-[#11110F] hover:text-[#FFFAF0] border-2 border-[#11110F] cursor-pointer transition"
+              className="p-2 rounded-full bg-[#FFFAF0] hover:bg-[#11110F] hover:text-[#FFFAF0] border-2 border-[#11110F] text-[#11110F] cursor-pointer transition"
             >
-              <X className="w-4 h-4" />
+              <X className="w-4 h-4 stroke-[3]" />
             </button>
           )}
         </div>
       </div>
 
-      {/* Watch Party / Group Order bar */}
-      <div className="px-4 py-2.5 border-b-[3px] border-[#11110F] bg-[#FFFAF0] shrink-0">
+      {/* Watch Party strip */}
+      <div className="px-3 pb-2.5 shrink-0">
         {!groupLink ? (
           <button
             type="button"
             disabled={busy}
             onClick={handleCreateGroup}
-            className="w-full py-2 rounded-full border-2 border-dashed border-[#11110F] bg-[#FFF5E2] hover:bg-[#FF6500] hover:text-[#FFFAF0] hover:border-solid text-xs font-extrabold text-[#11110F] inline-flex items-center justify-center gap-1.5 cursor-pointer transition"
+            className="w-full py-1.5 rounded-full bg-[#FFFAF0] hover:bg-[#FFC521] border-2 border-[#11110F] text-[11px] font-extrabold text-[#11110F] inline-flex items-center justify-center gap-1.5 cursor-pointer shadow-[2px_2px_0_#11110F] transition"
           >
             <Users className="w-3.5 h-3.5" /> Start watch party (group order)
           </button>
@@ -268,7 +277,7 @@ export default function CartPanel({
             <button
               type="button"
               onClick={() => setInviteOpen(true)}
-              className="flex-1 py-1.5 rounded-full bg-[#FE1701] border-2 border-[#11110F] text-xs font-extrabold text-[#FFFAF0] cursor-pointer shadow-[2px_2px_0_#11110F]"
+              className="flex-1 py-1.5 rounded-full bg-[#11110F] border-2 border-[#FFFAF0] text-[11px] font-extrabold text-[#FFC521] cursor-pointer"
             >
               Party {groupCode} · Invite
             </button>
@@ -280,7 +289,7 @@ export default function CartPanel({
                 setTimeout(() => setCopied(false), 1800);
               }}
               aria-label="Copy watch party link"
-              className="p-2 rounded-full bg-[#FFC521] border-2 border-[#11110F] text-[#11110F] cursor-pointer"
+              className="p-1.5 rounded-full bg-[#FFC521] border-2 border-[#11110F] text-[#11110F] cursor-pointer"
             >
               {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
             </button>
@@ -288,7 +297,7 @@ export default function CartPanel({
               type="button"
               disabled={busy}
               onClick={handleMergeGroup}
-              className="px-3 py-1.5 rounded-full bg-[#5AC52F] border-2 border-[#11110F] text-[#11110F] text-xs font-extrabold cursor-pointer"
+              className="px-2.5 py-1 rounded-full bg-[#5AC52F] border-2 border-[#11110F] text-[#11110F] text-[11px] font-extrabold cursor-pointer"
             >
               Pull
             </button>
@@ -296,130 +305,165 @@ export default function CartPanel({
         )}
       </div>
 
-      {/* Free Delivery Progress */}
-      {items.length > 0 && cart && (
-        <div className="px-4 py-2.5 bg-[#E7F9E0] border-b-2 border-[#11110F] shrink-0">
-          <div className="flex justify-between text-[11px] font-extrabold mb-1.5">
-            {remaining > 0 ? (
-              <span className="text-[#11110F]">
-                Add <strong className="text-[#E23744]">{formatINR(remaining)}</strong> more for free delivery
-              </span>
-            ) : (
-              <span className="text-[#0F8A3B] inline-flex items-center gap-1">
-                <Sparkles className="w-3 h-3" /> Free delivery unlocked!
-              </span>
+      {/* === KRAFT CARDBOARD TRAY BOX (Pep Pals exact homage!) === */}
+      <div className="flex-1 min-h-0 px-3 pb-3 flex flex-col overflow-hidden">
+        <div
+          className="flex-1 min-h-0 rounded-2xl border-[4px] border-[#5E3A1A] shadow-[inset_0_4px_14px_rgba(52,29,9,0.45),0_6px_0_#11110F] p-2.5 flex flex-col overflow-hidden relative"
+          style={{
+            background: "linear-gradient(155deg, #CFA06A 0%, #B98349 55%, #9B6733 100%)",
+          }}
+        >
+          {/* Inner printed doodle parchment lining */}
+          <div
+            className="flex-1 min-h-0 rounded-xl border-2 border-[#6D4722] p-2 overflow-y-auto space-y-2.5 relative"
+            style={{
+              backgroundColor: "#EFE4D1",
+              backgroundImage:
+                "radial-gradient(rgba(17,17,15,0.08) 1px, transparent 1px)",
+              backgroundSize: "12px 12px",
+            }}
+          >
+            {error && (
+              <div className="p-2.5 rounded-xl bg-[#FFE5E5] border-2 border-[#11110F] text-[#B31924] text-[11px] font-extrabold flex items-start gap-2">
+                <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-[#FE1701]" />
+                <span>{error}</span>
+              </div>
             )}
-            <span className="font-mono-num text-[#11110F]">{freePct}%</span>
-          </div>
-          <div className="h-2.5 w-full rounded-full bg-[#FFFFFF] border-2 border-[#11110F] overflow-hidden">
-            <div
-              className="h-full rounded-full bg-[#5AC52F] transition-all duration-500"
-              style={{ width: `${freePct}%` }}
-            />
-          </div>
-        </div>
-      )}
 
-      {/* Roomy Items List */}
-      <div className="flex-1 min-h-0 overflow-y-auto px-4 py-3 space-y-3 bg-[#FFFAF0]">
-        {error && (
-          <div className="p-3 rounded-2xl bg-[#FFE5E5] border-2 border-[#11110F] text-[#B31924] text-xs font-extrabold flex items-start gap-2">
-            <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-[#FE1701]" />
-            <span>{error}</span>
-          </div>
-        )}
-
-        {items.length === 0 ? (
-          <div className="h-full flex flex-col items-center justify-center text-center py-6 px-4 space-y-5">
-            <div className="grid grid-cols-2 gap-2.5 w-44">
-              {emptyPhotos.map((src, i) => (
-                <img
-                  key={`${src}-${i}`}
-                  src={src}
-                  alt=""
-                  className={`w-full h-18 object-cover rounded-2xl comic-border shadow-[3px_3px_0_#11110F] ${
-                    i % 2 === 0 ? "-rotate-3" : "rotate-3"
-                  }`}
-                />
-              ))}
-            </div>
-            <div>
-              <p className="font-display text-lg text-[#11110F]">Your bag is empty!</p>
-              <p className="text-xs font-medium text-[#5A5344] mt-1 max-w-[220px] leading-relaxed">
-                Tap ADD+ on any dish or tell Genie what you&apos;re craving tonight.
-              </p>
-            </div>
-          </div>
-        ) : (
-          items.map((item) => (
-            <div
-              key={item.dish_id}
-              className="p-3 rounded-2xl bg-[#FFFFFF] comic-border comic-shadow-sm flex gap-3 items-start"
-            >
-              <img
-                src={getDishImage(item.dish_name)}
-                alt={item.dish_name}
-                className="w-16 h-16 rounded-xl object-cover shrink-0 border-2 border-[#11110F]"
-              />
-              <div className="flex-1 min-w-0">
-                <div className="flex items-start justify-between gap-2">
-                  <h3 className="text-sm font-extrabold leading-snug text-[#11110F] line-clamp-2">
-                    {item.dish_name}
-                  </h3>
-                  <button
-                    type="button"
-                    disabled={busy}
-                    onClick={() => updateQty(item.dish_id, 0)}
-                    aria-label={`Remove ${item.dish_name}`}
-                    className="p-1 rounded-lg text-[#5A5344] hover:text-[#FE1701] hover:bg-[#FFE5E5] shrink-0 cursor-pointer transition"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-
-                <p className="text-xs font-semibold text-[#5A5344] mt-0.5">{item.restaurant_name}</p>
-
-                <div className="flex items-center justify-between gap-2 mt-2.5 flex-wrap">
-                  <span className="font-mono-num text-sm font-extrabold text-[#11110F]">
-                    {formatINR(item.line_total)}
-                  </span>
-
-                  {/* Zomato-style crisp red stepper */}
-                  <div className="inline-flex items-center gap-1 rounded-full bg-[#FFF0EE] border-2 border-[#11110F] px-1 py-0.5 shadow-[2px_2px_0_#11110F]">
-                    <button
-                      type="button"
-                      disabled={busy}
-                      onClick={() => updateQty(item.dish_id, item.quantity - 1)}
-                      aria-label={`Decrease quantity of ${item.dish_name}`}
-                      className="p-1 rounded-full text-[#E23744] hover:bg-[#E23744] hover:text-white cursor-pointer transition"
-                    >
-                      <Minus className="w-3 h-3 stroke-[3]" />
-                    </button>
-                    <span className="font-mono-num text-xs font-extrabold min-w-[20px] text-center text-[#11110F]">
-                      {item.quantity}
+            {/* Free Delivery Banner tucked into box */}
+            {items.length > 0 && cart && (
+              <div className="px-2.5 py-2 rounded-xl bg-[#E7F9E0] border-2 border-[#11110F]">
+                <div className="flex justify-between text-[10px] font-extrabold mb-1">
+                  {remaining > 0 ? (
+                    <span className="text-[#11110F]">
+                      Add <strong className="text-[#E23744]">{formatINR(remaining)}</strong> for free delivery
                     </span>
-                    <button
-                      type="button"
-                      disabled={busy}
-                      onClick={() => updateQty(item.dish_id, item.quantity + 1)}
-                      aria-label={`Increase quantity of ${item.dish_name}`}
-                      className="p-1 rounded-full text-[#E23744] hover:bg-[#E23744] hover:text-white cursor-pointer transition"
-                    >
-                      <Plus className="w-3 h-3 stroke-[3]" />
-                    </button>
-                  </div>
+                  ) : (
+                    <span className="text-[#0F8A3B] inline-flex items-center gap-1">
+                      <Sparkles className="w-3 h-3" /> Free delivery unlocked!
+                    </span>
+                  )}
+                  <span className="font-mono-num">{freePct}%</span>
+                </div>
+                <div className="h-2 w-full rounded-full bg-white border border-[#11110F] overflow-hidden">
+                  <div
+                    className="h-full bg-[#5AC52F] transition-all duration-500"
+                    style={{ width: `${freePct}%` }}
+                  />
                 </div>
               </div>
+            )}
+
+            {/* Molded Cardboard Slots! Empty dashed outline vs Filled Dish */}
+            <div className="space-y-2.5">
+              {slotIndexes.map((idx) => {
+                const item = items[idx];
+                if (!item) {
+                  return (
+                    <div
+                      key={`empty-slot-${idx}`}
+                      className="rounded-xl p-2.5 border-2 border-[#7A5129] shadow-[inset_0_3px_8px_rgba(68,40,15,0.28)]"
+                      style={{
+                        background:
+                          "linear-gradient(180deg, #C89964 0%, #B7844B 100%)",
+                      }}
+                    >
+                      <div className="rounded-lg border-2 border-dashed border-[#FFFAF0]/85 px-3 py-3 flex items-center justify-between gap-2 text-[#4E2E11]">
+                        <div className="flex items-center gap-2.5">
+                          <PepChilliRed className="w-8 h-8 opacity-55 -rotate-12" />
+                          <div>
+                            <div className="font-display text-[11px] uppercase tracking-wide leading-none">
+                              {SLOT_LABELS[idx] ?? `SLOT ${idx + 1}`}
+                            </div>
+                            <div className="text-[10px] font-bold opacity-80 mt-0.5">
+                              Drop a dish to fill!
+                            </div>
+                          </div>
+                        </div>
+                        <ShoppingBag className="w-4 h-4 opacity-45 shrink-0" />
+                      </div>
+                    </div>
+                  );
+                }
+
+                return (
+                  <div
+                    key={item.dish_id}
+                    className="rounded-xl p-2 border-2 border-[#7A5129] shadow-[inset_0_2px_6px_rgba(68,40,15,0.25)]"
+                    style={{
+                      background: "linear-gradient(180deg, #C89964 0%, #B7844B 100%)",
+                    }}
+                  >
+                    <div className="animate-chilli-drop rounded-lg bg-[#FFFAF0] border-2 border-[#11110F] shadow-[3px_3px_0_#11110F] p-2.5 flex gap-2.5 items-start">
+                      <img
+                        src={getDishImage(item.dish_name)}
+                        alt={item.dish_name}
+                        className="w-14 h-14 rounded-lg object-cover shrink-0 border-2 border-[#11110F]"
+                      />
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-start justify-between gap-1.5">
+                          <h3 className="text-xs font-extrabold leading-snug text-[#11110F] line-clamp-2">
+                            {item.dish_name}
+                          </h3>
+                          <button
+                            type="button"
+                            disabled={busy}
+                            onClick={() => updateQty(item.dish_id, 0)}
+                            aria-label={`Remove ${item.dish_name}`}
+                            className="p-1 rounded text-[#5A5344] hover:text-[#FE1701] cursor-pointer shrink-0"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+
+                        <p className="text-[10px] font-bold text-[#5A5344] truncate">
+                          {item.restaurant_name}
+                        </p>
+
+                        <div className="flex items-center justify-between gap-1.5 mt-2">
+                          <span className="font-mono-num text-xs font-extrabold text-[#11110F]">
+                            {formatINR(item.line_total)}
+                          </span>
+
+                          <div className="inline-flex items-center gap-0.5 rounded-full bg-[#FFF0EE] border-2 border-[#11110F] px-0.5 py-0.5">
+                            <button
+                              type="button"
+                              disabled={busy}
+                              onClick={() => updateQty(item.dish_id, item.quantity - 1)}
+                              aria-label={`Decrease quantity of ${item.dish_name}`}
+                              className="p-1 rounded-full text-[#E23744] hover:bg-[#E23744] hover:text-white cursor-pointer"
+                            >
+                              <Minus className="w-2.5 h-2.5 stroke-[3]" />
+                            </button>
+                            <span className="font-mono-num text-[11px] font-extrabold min-w-[18px] text-center text-[#11110F]">
+                              {item.quantity}
+                            </span>
+                            <button
+                              type="button"
+                              disabled={busy}
+                              onClick={() => updateQty(item.dish_id, item.quantity + 1)}
+                              aria-label={`Increase quantity of ${item.dish_name}`}
+                              className="p-1 rounded-full text-[#E23744] hover:bg-[#E23744] hover:text-white cursor-pointer"
+                            >
+                              <Plus className="w-2.5 h-2.5 stroke-[3]" />
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
-          ))
-        )}
+          </div>
+        </div>
       </div>
 
       {/* Totals & End-Credits Checkout */}
       {items.length > 0 && cart && (
-        <div className="p-4 border-t-[3px] border-[#11110F] bg-[#FFFFFF] space-y-3 shrink-0">
+        <div className="p-3.5 border-t-[4px] border-[#11110F] bg-[#FFFAF0] space-y-2.5 shrink-0">
           <div>
-            <div className="flex justify-between text-[11px] font-extrabold mb-1">
+            <div className="flex justify-between text-[10px] font-extrabold mb-1">
               <span className="text-[#5A5344]">Profile budget</span>
               <span
                 className={`font-mono-num ${
@@ -447,14 +491,14 @@ export default function CartPanel({
             </div>
           </div>
 
-          <div className="flex items-center justify-between pt-0.5">
-            <div>
-              <div className="font-mono-num text-xl font-extrabold text-[#11110F]">
+          <div className="flex items-center justify-between gap-2">
+            <div className="min-w-0">
+              <div className="font-mono-num text-xl font-extrabold text-[#11110F] leading-none">
                 {formatINR(cart.total)}
               </div>
-              <div className="text-[11px] font-bold text-[#5A5344] flex items-center gap-1 max-w-[185px] truncate">
+              <div className="text-[10px] font-bold text-[#5A5344] flex items-center gap-1 truncate mt-0.5">
                 <MapPin className="w-3 h-3 text-[#FF6500] shrink-0" />
-                {user.address}
+                <span className="truncate">{user.address}</span>
               </div>
             </div>
 
@@ -463,7 +507,7 @@ export default function CartPanel({
                 type="button"
                 disabled={busy}
                 onClick={handlePreview}
-                className="pal-btn px-5 py-2.5 rounded-full bg-[#FF6500] text-[#FFFAF0] font-extrabold text-sm cursor-pointer disabled:opacity-50"
+                className="pal-btn px-4 py-2 rounded-full bg-[#11110F] text-[#FFC521] font-extrabold text-xs uppercase cursor-pointer disabled:opacity-50 shrink-0"
               >
                 {busy ? "Loading..." : "Review →"}
               </button>
@@ -471,7 +515,7 @@ export default function CartPanel({
               <button
                 type="button"
                 onClick={() => setPreview(null)}
-                className="px-3.5 py-1.5 rounded-full bg-[#F3EAD6] border-2 border-[#11110F] text-xs font-extrabold text-[#11110F] cursor-pointer"
+                className="px-3 py-1 rounded-full bg-[#F3EAD6] border-2 border-[#11110F] text-[11px] font-extrabold text-[#11110F] cursor-pointer shrink-0"
               >
                 Edit
               </button>
@@ -479,14 +523,11 @@ export default function CartPanel({
           </div>
 
           {preview && (
-            <div className="animate-credits-roll p-4 rounded-2xl bg-[#FFFAF0] comic-border comic-shadow-sm space-y-2.5 text-xs">
-              <div className="text-center border-b-2 border-dashed border-[#11110F]/30 pb-2">
-                <div className="font-hand text-base font-bold text-[#FF6500] leading-none">
-                  Final cut
-                </div>
-                <div className="font-display text-base text-[#11110F]">Order Summary</div>
+            <div className="animate-credits-roll p-3 rounded-2xl bg-[#FFF6E5] comic-border comic-shadow-sm space-y-2 text-xs">
+              <div className="text-center border-b-2 border-dashed border-[#11110F]/30 pb-1.5">
+                <div className="font-display text-sm text-[#11110F] uppercase">Order Summary</div>
               </div>
-              <div className="space-y-1 font-mono-num text-[11px] font-bold text-[#11110F]">
+              <div className="space-y-0.5 font-mono-num text-[11px] font-bold text-[#11110F]">
                 <div className="flex justify-between">
                   <span className="text-[#5A5344]">Subtotal</span>
                   <span>{formatINR(preview.subtotal)}</span>
@@ -510,7 +551,7 @@ export default function CartPanel({
               </div>
 
               {preview.high_value_required && (
-                <label className="flex items-start gap-2 p-2.5 rounded-xl bg-[#FFF3CD] border-2 border-[#11110F] text-[11px] font-bold text-[#11110F] cursor-pointer">
+                <label className="flex items-start gap-2 p-2 rounded-xl bg-[#FFF3CD] border-2 border-[#11110F] text-[10px] font-bold text-[#11110F] cursor-pointer">
                   <input
                     type="checkbox"
                     checked={highValueAck}
@@ -527,9 +568,9 @@ export default function CartPanel({
                 type="button"
                 disabled={busy || (preview.high_value_required && !highValueAck)}
                 onClick={handleConfirmOrder}
-                className="pal-btn w-full py-3 rounded-full bg-[#5AC52F] text-[#11110F] font-extrabold text-sm flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                className="pal-btn w-full py-2.5 rounded-full bg-[#5AC52F] text-[#11110F] font-extrabold text-xs uppercase flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
               >
-                {busy && <Loader2 className="w-4 h-4 animate-spin" />}
+                {busy && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                 Place order · {formatINR(preview.total)}
               </button>
             </div>

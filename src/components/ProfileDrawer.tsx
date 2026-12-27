@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { Loader2, ShieldCheck, X } from "lucide-react";
+import { Loader2, MapPin, ShieldCheck, X } from "lucide-react";
 import { ALL_ALLERGENS, ALL_DIETS, CITIES, type Diet, type PublicUser } from "@/lib/types";
+import LocationPickerModal from "./LocationPickerModal";
 
 interface ProfileDrawerProps {
   user: PublicUser;
@@ -18,6 +19,7 @@ export default function ProfileDrawer({ user, onClose, onSaved }: ProfileDrawerP
   const [allergens, setAllergens] = useState<string[]>(user.allergens);
   const [budget, setBudget] = useState(user.default_budget);
   const [saving, setSaving] = useState(false);
+  const [mapOpen, setMapOpen] = useState(false);
   const [err, setErr] = useState<string | null>(null);
 
   const toggleAllergen = (a: string) => {
@@ -116,7 +118,16 @@ export default function ProfileDrawer({ user, onClose, onSaved }: ProfileDrawerP
           </div>
 
           <label className="block">
-            <span className="text-xs font-extrabold text-[#11110F]">Delivery address</span>
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-extrabold text-[#11110F]">Delivery address</span>
+              <button
+                type="button"
+                onClick={() => setMapOpen(true)}
+                className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#FFC521] border-2 border-[#11110F] text-[10px] font-extrabold text-[#11110F] cursor-pointer"
+              >
+                <MapPin className="w-3 h-3 text-[#E23744]" /> Pick on map
+              </button>
+            </div>
             <input
               required
               value={address}
@@ -201,6 +212,18 @@ export default function ProfileDrawer({ user, onClose, onSaved }: ProfileDrawerP
           </div>
         </form>
       </div>
+
+      {mapOpen && (
+        <LocationPickerModal
+          currentCity={city}
+          currentAddress={address}
+          onClose={() => setMapOpen(false)}
+          onConfirm={({ city: nextCity, address: nextAddress }) => {
+            setCity(nextCity);
+            setAddress(nextAddress);
+          }}
+        />
+      )}
     </div>
   );
 }
