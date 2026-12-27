@@ -31,6 +31,53 @@ import ProfileDrawer from "./ProfileDrawer";
 
 type Tab = "chat" | "explore" | "orders";
 
+const KNOWN_INDIA_CITIES = [
+  "Kolkata",
+  "Jaipur",
+  "Ahmedabad",
+  "Lucknow",
+  "Chandigarh",
+  "Kochi",
+  "Indore",
+  "Goa",
+  "Surat",
+  "Noida",
+  "Gurugram",
+  "Gurgaon",
+  "Bhopal",
+  "Patna",
+  "Nagpur",
+  "Vadodara",
+  "Varanasi",
+  "Coimbatore",
+  "Kanpur",
+  "Agra",
+  "Mysuru",
+  "Visakhapatnam",
+  "Thane",
+  "Navi Mumbai",
+  "Bengaluru",
+  "Bangalore",
+  "Mumbai",
+  "Delhi",
+  "Hyderabad",
+  "Pune",
+  "Chennai",
+];
+
+function getDisplayCity(address: string | undefined, fallbackHub: string): string {
+  if (!address) return fallbackHub;
+  const lower = address.toLowerCase();
+  for (const name of KNOWN_INDIA_CITIES) {
+    if (lower.includes(name.toLowerCase())) return name;
+  }
+  const firstPart = address.split(",")[0]?.trim();
+  if (firstPart && firstPart.length <= 22 && !/^\d/.test(firstPart)) {
+    return firstPart;
+  }
+  return fallbackHub;
+}
+
 export default function GenieApp() {
   const [user, setUser] = useState<PublicUser | null>(null);
   const [booting, setBooting] = useState(true);
@@ -252,11 +299,16 @@ export default function GenieApp() {
             <button
               type="button"
               onClick={() => setLocationOpen(true)}
+              title={
+                getDisplayCity(user.address, user.city) !== user.city
+                  ? `${user.address} (live menus served from ${user.city} hub)`
+                  : user.address
+              }
               aria-label="Pick delivery location on map"
-              className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#FFC521]/45 hover:bg-[#FFC521] border-2 border-[#11110F] text-[11px] font-extrabold text-[#11110F] cursor-pointer transition max-w-[165px]"
+              className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#FFC521]/45 hover:bg-[#FFC521] border-2 border-[#11110F] text-[11px] font-extrabold text-[#11110F] cursor-pointer transition max-w-[180px]"
             >
               <MapPin className="w-3.5 h-3.5 text-[#E23744] shrink-0" />
-              <span className="truncate">{user.city}</span>
+              <span className="truncate">{getDisplayCity(user.address, user.city)}</span>
             </button>
           </div>
 
@@ -513,7 +565,7 @@ export default function GenieApp() {
           currentCity={user.city}
           currentAddress={user.address}
           onClose={() => setLocationOpen(false)}
-          onConfirm={async ({ city: nextCity, address: nextAddress }) => {
+          onConfirm={async ({ city: nextCity, address: nextAddress, label }) => {
             const res = await fetch("/api/auth/me", {
               method: "PATCH",
               headers: { "Content-Type": "application/json" },
@@ -523,12 +575,16 @@ export default function GenieApp() {
               const data = await res.json();
               setUser(data.user);
               await loadUserWorkspace(data.user);
+              const shown = label || getDisplayCity(nextAddress, nextCity);
               showToast({
-                dishName: `Location set to ${nextAddress}`,
+                dishName: `Location set to ${shown}`,
                 itemCount: cart?.item_count ?? 0,
                 total: cart?.total ?? 0,
                 kind: "added",
-                message: `Serving live menus from ${nextCity} hub`,
+                message:
+                  shown.toLowerCase() === nextCity.toLowerCase()
+                    ? `Live kitchens in ${nextCity}`
+                    : `${nextAddress} · served via ${nextCity} hub`,
               });
             }
           }}

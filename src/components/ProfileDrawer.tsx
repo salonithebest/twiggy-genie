@@ -102,7 +102,7 @@ export default function ProfileDrawer({ user, onClose, onSaved }: ProfileDrawerP
               />
             </label>
             <label className="block">
-              <span className="text-xs font-extrabold text-[#11110F]">City</span>
+              <span className="text-xs font-extrabold text-[#11110F]">Kitchen hub</span>
               <select
                 value={city}
                 onChange={(e) => setCity(e.target.value)}
@@ -114,6 +114,11 @@ export default function ProfileDrawer({ user, onClose, onSaved }: ProfileDrawerP
                   </option>
                 ))}
               </select>
+              {address && !address.toLowerCase().includes(city.toLowerCase()) && (
+                <span className="mt-1 block text-[10px] font-bold text-[#FF6500]">
+                  Pinned area shown in navbar · served from {city} hub
+                </span>
+              )}
             </label>
           </div>
 
