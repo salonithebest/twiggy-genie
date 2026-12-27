@@ -140,16 +140,23 @@ export default function LandingTrailer({ onAuthenticated }: LandingTrailerProps)
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     gsap.registerPlugin(ScrollTrigger);
     const ctx = gsap.context(() => {
-      gsap.utils.toArray<HTMLElement>(".reveal-band").forEach((el) => {
+      gsap.utils.toArray<HTMLElement>(".reveal-band").forEach((el, idx) => {
         gsap.fromTo(
           el,
-          { y: 30, opacity: 0 },
+          {
+            y: -64,
+            opacity: 0,
+            scale: 0.94,
+            rotation: idx % 2 === 0 ? -1.8 : 1.8,
+          },
           {
             y: 0,
             opacity: 1,
-            duration: 0.65,
-            ease: "power3.out",
-            scrollTrigger: { trigger: el, start: "top 86%", once: true },
+            scale: 1,
+            rotation: 0,
+            duration: 0.85,
+            ease: "bounce.out",
+            scrollTrigger: { trigger: el, start: "top 88%", once: true },
           }
         );
       });
@@ -274,20 +281,20 @@ export default function LandingTrailer({ onAuthenticated }: LandingTrailerProps)
       {/* === BAND 1: SUN-ORANGE HERO (#FF6500) === */}
       <section className="relative bg-[#FF6500] -mt-20 pt-28 pb-12 px-4 sm:px-6 overflow-hidden">
         {/* Pep Pals signature floating animated chillies, basil, lemon & garlic */}
-        <div className="pointer-events-none hidden md:block absolute top-24 left-6 animate-sway z-10">
-          <PepChilliRed className="w-24 h-24 animate-chilli-drop" style={{ "--rest-rot": "-22deg" } as React.CSSProperties} />
+        <div className="pointer-events-none hidden md:block absolute top-24 left-6 z-10 animate-chilli-jump" style={{ "--rest-rot": "-22deg" } as React.CSSProperties}>
+          <PepChilliRed className="w-24 h-24" style={{ "--rest-rot": "-22deg" } as React.CSSProperties} />
         </div>
-        <div className="pointer-events-none hidden md:block absolute top-32 right-8 animate-sway-alt z-10">
-          <PepChilliGreen className="w-20 h-20 animate-chilli-drop" style={{ "--rest-rot": "18deg", animationDelay: "0.14s" } as React.CSSProperties} />
+        <div className="pointer-events-none hidden md:block absolute top-32 right-8 z-10 animate-chilli-jump-alt" style={{ "--rest-rot": "18deg" } as React.CSSProperties}>
+          <PepChilliGreen className="w-20 h-20" style={{ "--rest-rot": "18deg" } as React.CSSProperties} />
         </div>
-        <div className="pointer-events-none hidden lg:block absolute bottom-28 left-10 animate-drift z-10">
-          <PepBasil className="w-14 h-14 -rotate-12" />
+        <div className="pointer-events-none hidden lg:block absolute bottom-28 left-10 z-10 animate-pic-bounce" style={{ "--base-rot": "-12deg" } as React.CSSProperties}>
+          <PepBasil className="w-14 h-14" />
         </div>
-        <div className="pointer-events-none hidden lg:block absolute bottom-32 right-12 animate-spin-slow z-10">
+        <div className="pointer-events-none hidden lg:block absolute bottom-32 right-12 z-10 animate-spin-slow">
           <PepLemon className="w-14 h-14" />
         </div>
-        <div className="pointer-events-none hidden xl:block absolute top-64 left-24 animate-float-gentle z-10">
-          <PepGarlic className="w-12 h-12 rotate-12" />
+        <div className="pointer-events-none hidden xl:block absolute top-64 left-24 z-10 animate-pic-bounce-alt" style={{ "--base-rot": "12deg" } as React.CSSProperties}>
+          <PepGarlic className="w-12 h-12" />
         </div>
 
         <div className="max-w-6xl mx-auto space-y-8 relative z-20">
@@ -310,7 +317,7 @@ export default function LandingTrailer({ onAuthenticated }: LandingTrailerProps)
               <span className="font-display text-sm uppercase bg-[#11110F] text-[#FFFAF0] px-2.5 py-1 w-fit rounded-md">
                 01. Same old dinner?
               </span>
-              <div className="my-3 overflow-hidden rounded-xl comic-border h-36">
+              <div className="my-3 overflow-hidden rounded-xl comic-border h-36 animate-pic-bounce" style={{ "--base-rot": "-2deg" } as React.CSSProperties}>
                 <img
                   src="/images/south-indian.jpg"
                   alt="Crispy Mysore Masala Dosa"
@@ -340,7 +347,7 @@ export default function LandingTrailer({ onAuthenticated }: LandingTrailerProps)
               <span className="font-display text-sm uppercase bg-[#FE1701] text-[#FFFAF0] px-2.5 py-1 w-fit rounded-md">
                 03. That&apos;s more like it.
               </span>
-              <div className="my-3 overflow-hidden rounded-xl comic-border h-36">
+              <div className="my-3 overflow-hidden rounded-xl comic-border h-36 animate-pic-bounce-alt" style={{ "--base-rot": "2deg" } as React.CSSProperties}>
                 <img
                   src="/images/north-indian.jpg"
                   alt="Butter Paneer and Naan"
@@ -353,19 +360,20 @@ export default function LandingTrailer({ onAuthenticated }: LandingTrailerProps)
             </div>
           </div>
 
-          {/* Floating White Rounded Bar with 3 Tilted Dish Stickers */}
-          <div className="bg-[#FFFAF0] comic-heavy comic-shadow-lg rounded-3xl p-4 sm:p-5 flex flex-col md:flex-row items-center justify-between gap-4">
+          {/* Floating White Rounded Bar with 3 Bouncing Tilted Dish Stickers */}
+          <div className="reveal-band bg-[#FFFAF0] comic-heavy comic-shadow-lg rounded-3xl p-4 sm:p-5 flex flex-col md:flex-row items-center justify-between gap-4">
             <div className="flex items-center -space-x-3 shrink-0">
               {[
-                { src: "/images/street-food.jpg", rot: "-rotate-6" },
-                { src: "/images/chinese.jpg", rot: "rotate-3 -translate-y-2" },
-                { src: "/images/desserts.jpg", rot: "-rotate-3" },
+                { src: "/images/street-food.jpg", rot: "-6deg", cls: "animate-pic-bounce" },
+                { src: "/images/chinese.jpg", rot: "4deg", cls: "animate-pic-bounce-alt -translate-y-2" },
+                { src: "/images/desserts.jpg", rot: "-3deg", cls: "animate-pic-bounce" },
               ].map((s, i) => (
                 <img
                   key={i}
                   src={s.src}
                   alt=""
-                  className={`w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover comic-border sticker bg-white ${s.rot}`}
+                  style={{ "--base-rot": s.rot } as React.CSSProperties}
+                  className={`w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover comic-border sticker bg-white ${s.cls}`}
                 />
               ))}
             </div>
@@ -394,9 +402,16 @@ export default function LandingTrailer({ onAuthenticated }: LandingTrailerProps)
 
       {/* === BAND 2: INTERACTIVE CROSSFADE MOOD SHOWCASE (Pep Pals "Shop the Sauces"!) === */}
       <section
-        className="relative py-14 sm:py-20 px-4 sm:px-6 transition-colors duration-700 overflow-hidden"
+        className="reveal-band relative py-14 sm:py-20 px-4 sm:px-6 transition-colors duration-700 overflow-hidden"
         style={{ backgroundColor: mood.bg }}
       >
+        {/* Bouncing floating chillies framing the mood band */}
+        <div className="pointer-events-none hidden md:block absolute top-10 right-10 animate-chilli-jump" style={{ "--rest-rot": "18deg" } as React.CSSProperties}>
+          <PepChilliRed className="w-20 h-20" style={{ "--rest-rot": "18deg" } as React.CSSProperties} />
+        </div>
+        <div className="pointer-events-none hidden md:block absolute bottom-16 left-8 animate-chilli-jump-alt" style={{ "--rest-rot": "-24deg" } as React.CSSProperties}>
+          <PepChilliGreen className="w-16 h-16" style={{ "--rest-rot": "-24deg" } as React.CSSProperties} />
+        </div>
         <div className="max-w-6xl mx-auto grid lg:grid-cols-12 gap-10 items-center">
           {/* Left copy + heat meter */}
           <div className="lg:col-span-5 space-y-4 text-[#11110F]">
@@ -449,7 +464,7 @@ export default function LandingTrailer({ onAuthenticated }: LandingTrailerProps)
           >
             {/* Speckled white backdrop circle */}
             <div className="w-72 h-72 sm:w-88 sm:h-88 rounded-full bg-[#FFFAF0] comic-heavy comic-shadow-lg flex items-center justify-center animate-ink-shoot">
-              <div className="relative w-56 h-56 sm:w-68 sm:h-68 rounded-full overflow-hidden comic-heavy animate-piece-enter">
+              <div className="relative w-56 h-56 sm:w-68 sm:h-68 rounded-full overflow-hidden comic-heavy animate-pic-bounce" style={{ "--base-rot": "-2deg" } as React.CSSProperties}>
                 <img
                   src={mood.img}
                   alt={mood.name}
@@ -458,9 +473,10 @@ export default function LandingTrailer({ onAuthenticated }: LandingTrailerProps)
               </div>
             </div>
 
-            {/* Secondary floating swaying sticker photo */}
+            {/* Secondary floating bouncing sticker photo */}
             <div
-              className="absolute -bottom-2 right-2 sm:right-12 w-28 h-28 sm:w-36 sm:h-36 rounded-2xl overflow-hidden bg-white p-1.5 comic-heavy comic-shadow animate-sway"
+              className="absolute -bottom-2 right-2 sm:right-12 w-28 h-28 sm:w-36 sm:h-36 rounded-2xl overflow-hidden bg-white p-1.5 comic-heavy comic-shadow animate-pic-bounce-alt"
+              style={{ "--base-rot": "6deg" } as React.CSSProperties}
             >
               <img
                 src={mood.sideImg}
@@ -549,7 +565,8 @@ export default function LandingTrailer({ onAuthenticated }: LandingTrailerProps)
               <div className="lg:col-span-5 flex justify-center">
                 <div
                   key={selectedClubDish.id}
-                  className="relative w-full max-w-sm bg-white p-3.5 rounded-3xl comic-heavy comic-shadow-lg -rotate-2 animate-club-arrive"
+                  className="relative w-full max-w-sm bg-white p-3.5 rounded-3xl comic-heavy comic-shadow-lg animate-pic-bounce"
+                  style={{ "--base-rot": "-2.5deg" } as React.CSSProperties}
                 >
                   {/* Top-right circular time badge */}
                   <div className="absolute -top-4 -right-4 z-10 w-16 h-16 rounded-full bg-[#11110F] text-[#FFC521] comic-border flex flex-col items-center justify-center leading-none rotate-12 shadow-lg">
@@ -648,7 +665,13 @@ export default function LandingTrailer({ onAuthenticated }: LandingTrailerProps)
       <WaveDivider topColor="#FFFAF0" bottomColor="#FFC521" />
 
       {/* === BAND 4: 3-FIELD QUICK START (#FFC521) === */}
-      <section ref={authFormRef} className="bg-[#FFC521] py-16 px-4 sm:px-6">
+      <section ref={authFormRef} className="reveal-band relative bg-[#FFC521] py-16 px-4 sm:px-6 overflow-hidden">
+        <div className="pointer-events-none hidden md:block absolute top-8 right-10 animate-chilli-jump" style={{ "--rest-rot": "14deg" } as React.CSSProperties}>
+          <PepChilliRed className="w-16 h-16" style={{ "--rest-rot": "14deg" } as React.CSSProperties} />
+        </div>
+        <div className="pointer-events-none hidden md:block absolute bottom-10 left-8 animate-chilli-jump-alt" style={{ "--rest-rot": "-16deg" } as React.CSSProperties}>
+          <PepBasil className="w-12 h-12" />
+        </div>
         <div className="max-w-6xl mx-auto grid lg:grid-cols-12 gap-8 items-start">
           <div className="lg:col-span-6 bg-[#FFFAF0] rounded-3xl comic-heavy comic-shadow-lg p-6 sm:p-8">
             <div className="inline-flex gap-1 p-1 rounded-full bg-[#F3EAD6] comic-border mb-5">
@@ -760,7 +783,8 @@ export default function LandingTrailer({ onAuthenticated }: LandingTrailerProps)
                 <img
                   src={t.img}
                   alt={t.label}
-                  className="w-16 h-16 rounded-2xl object-cover shrink-0 comic-border sticker"
+                  className="w-16 h-16 rounded-2xl object-cover shrink-0 comic-border sticker animate-pic-bounce"
+                  style={{ "--base-rot": "-3deg" } as React.CSSProperties}
                 />
                 <div className="text-left flex-1">
                   <div className="font-display text-lg uppercase leading-tight">{t.label}</div>
@@ -778,7 +802,13 @@ export default function LandingTrailer({ onAuthenticated }: LandingTrailerProps)
       <WaveDivider topColor="#FFC521" bottomColor="#FE1701" />
 
       {/* === VIVID FIRE-RED FOOTER (#FE1701) === */}
-      <footer className="bg-[#FE1701] text-[#11110F] px-4 sm:px-6 pt-12 pb-8">
+      <footer className="reveal-band relative bg-[#FE1701] text-[#11110F] px-4 sm:px-6 pt-12 pb-8 overflow-hidden">
+        <div className="pointer-events-none hidden md:block absolute top-6 left-12 animate-chilli-jump" style={{ "--rest-rot": "-20deg" } as React.CSSProperties}>
+          <PepChilliGreen className="w-16 h-16" style={{ "--rest-rot": "-20deg" } as React.CSSProperties} />
+        </div>
+        <div className="pointer-events-none hidden md:block absolute top-8 right-14 animate-spin-slow">
+          <PepLemon className="w-14 h-14" />
+        </div>
         <div className="max-w-6xl mx-auto text-center space-y-4">
           <p className="font-hand text-3xl font-bold text-[#FFFAF0]">
             Stay hungry. Stay safe.

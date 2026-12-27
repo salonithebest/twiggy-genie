@@ -424,6 +424,91 @@ body.tab-hidden *::after {
   animation: sparkPop 2.2s ease-in-out infinite;
 }
 
+/* === CONTINUOUS BOUNCY LANDING PHOTOS & CHILLIES === */
+@keyframes picBounce {
+  0%, 100% { transform: translateY(0px) rotate(var(--base-rot, -2deg)) scale(1); }
+  50% { transform: translateY(-10px) rotate(calc(var(--base-rot, -2deg) * -0.5)) scale(1.03); }
+}
+.animate-pic-bounce {
+  animation: picBounce 2.6s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+}
+.animate-pic-bounce-alt {
+  animation: picBounce 3.1s cubic-bezier(0.37, 0, 0.63, 1) 0.45s infinite;
+}
+
+@keyframes chilliJump {
+  0%, 100% { transform: translateY(0px) rotate(var(--rest-rot, -18deg)) scale(1); }
+  35% { transform: translateY(-16px) rotate(calc(var(--rest-rot, -18deg) + 14deg)) scale(1.09); }
+  65% { transform: translateY(3px) rotate(calc(var(--rest-rot, -18deg) - 6deg)) scale(0.96); }
+}
+.animate-chilli-jump {
+  animation: chilliJump 2.2s cubic-bezier(0.34, 1.56, 0.64, 1) infinite;
+}
+.animate-chilli-jump-alt {
+  animation: chilliJump 2.65s cubic-bezier(0.34, 1.56, 0.64, 1) 0.55s infinite;
+}
+
+/* === COLD OPEN: FOOD INTO MOUTH + ZOOM INSIDE === */
+@keyframes pizzaToMouth {
+  0% {
+    transform: translate(92px, 52px) rotate(22deg) scale(1.1);
+    opacity: 1;
+  }
+  58% {
+    transform: translate(12px, 8px) rotate(-6deg) scale(0.95);
+    opacity: 1;
+  }
+  88% {
+    transform: translate(0px, 2px) rotate(-14deg) scale(0.42);
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate(0px, 4px) rotate(-16deg) scale(0.05);
+    opacity: 0;
+  }
+}
+.animate-pizza-to-mouth {
+  transform-origin: center center;
+  animation: pizzaToMouth 1.35s cubic-bezier(0.45, 0.05, 0.25, 1) 0.35s forwards;
+}
+
+@keyframes chompStarPop {
+  0% { opacity: 0; transform: scale(0.2) rotate(-25deg); }
+  45% { opacity: 1; transform: scale(1.22) rotate(8deg); }
+  75% { opacity: 1; transform: scale(0.98) rotate(-4deg); }
+  100% { opacity: 1; transform: scale(1.06) rotate(4deg); }
+}
+.animate-chomp-pop {
+  animation: chompStarPop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@keyframes mouthZoomPortal {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  65% {
+    transform: scale(8.5);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(24);
+    opacity: 0;
+  }
+}
+.animate-mouth-zoom {
+  transform-origin: 50% 60%;
+  animation: mouthZoomPortal 0.95s cubic-bezier(0.7, 0, 0.84, 0) forwards;
+}
+
+@keyframes pizzaCursorWobble {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  50% { transform: scale(1.08) rotate(8deg); }
+}
+.animate-pizza-wobble {
+  animation: pizzaCursorWobble 0.9s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-bottle-drop,
   .animate-piece-enter,
@@ -445,6 +530,14 @@ body.tab-hidden *::after {
   .animate-progress-tick,
   .animate-spin-slow,
   .animate-spark-pop,
+  .animate-pic-bounce,
+  .animate-pic-bounce-alt,
+  .animate-chilli-jump,
+  .animate-chilli-jump-alt,
+  .animate-pizza-to-mouth,
+  .animate-chomp-pop,
+  .animate-mouth-zoom,
+  .animate-pizza-wobble,
   .burger-layer-1,
   .burger-layer-2,
   .burger-layer-3,
