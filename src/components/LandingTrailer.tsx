@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { ArrowRight, Clock, Flame, Loader2, Volume2, VolumeX } from "lucide-react";
+import { ArrowRight, Clock, Flame, Loader2, UtensilsCrossed, Volume2, VolumeX } from "lucide-react";
 import { getDishImage } from "@/lib/food-images";
 import { CITIES, type Diet, type PublicUser } from "@/lib/types";
 import { formatINR } from "@/lib/utils";
@@ -37,6 +37,7 @@ const DEMO_TICKETS = [
     allergens: ["peanut"],
     budget: 400,
     name: "Aarav (Demo)",
+    img: "/images/south-indian.jpg",
   },
   {
     label: "Jain · no peanut",
@@ -45,6 +46,7 @@ const DEMO_TICKETS = [
     allergens: ["peanut"],
     budget: 500,
     name: "Diya (Demo)",
+    img: "/images/healthy.jpg",
   },
   {
     label: "Non-veg · no shellfish",
@@ -53,6 +55,7 @@ const DEMO_TICKETS = [
     allergens: ["shellfish"],
     budget: 600,
     name: "Karthik (Demo)",
+    img: "/images/chinese.jpg",
   },
 ];
 
@@ -65,18 +68,15 @@ export default function LandingTrailer({ onAuthenticated }: LandingTrailerProps)
   const [totalKitchens, setTotalKitchens] = useState(0);
   const [loadingMenu, setLoadingMenu] = useState(true);
 
-  // 3-field quick start (full diet/allergen/budget collected AFTER first browse)
   const [authMode, setAuthMode] = useState<"start" | "login">("start");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [authLoading, setAuthLoading] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
-  const [hoveredDishId, setHoveredDishId] = useState<string | null>(null);
 
   const rootRef = useRef<HTMLDivElement>(null);
   const authFormRef = useRef<HTMLDivElement>(null);
 
-  // Load real menu data immediately for the chosen city + diet
   useEffect(() => {
     let active = true;
     setLoadingMenu(true);
@@ -93,7 +93,6 @@ export default function LandingTrailer({ onAuthenticated }: LandingTrailerProps)
     };
   }, [city, dietFilter]);
 
-  // GSAP ScrollTrigger whip-pan chapter reveals
   useEffect(() => {
     if (typeof window === "undefined") return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -102,17 +101,13 @@ export default function LandingTrailer({ onAuthenticated }: LandingTrailerProps)
       gsap.utils.toArray<HTMLElement>(".chapter-card").forEach((el) => {
         gsap.fromTo(
           el,
-          { x: -32, opacity: 0 },
+          { y: 20, opacity: 0 },
           {
-            x: 0,
+            y: 0,
             opacity: 1,
-            duration: 0.45,
+            duration: 0.55,
             ease: "power3.out",
-            scrollTrigger: {
-              trigger: el,
-              start: "top 88%",
-              once: true,
-            },
+            scrollTrigger: { trigger: el, start: "top 88%", once: true },
           }
         );
       });
@@ -187,25 +182,21 @@ export default function LandingTrailer({ onAuthenticated }: LandingTrailerProps)
     }
   }
 
-  const fastestEta =
-    dishes.length > 0 ? Math.min(...dishes.map((d) => d.eta_minutes)) : null;
+  const fastestEta = dishes.length > 0 ? Math.min(...dishes.map((d) => d.eta_minutes)) : null;
 
   return (
-    <div ref={rootRef} className="min-h-screen cinema-grade text-[#FFF4E0] relative overflow-x-hidden">
+    <div ref={rootRef} className="min-h-screen cinema-grade text-[#FFF7EA] relative overflow-x-hidden">
       <div className="film-grain" aria-hidden="true" />
       {!introDone && <ColdOpen onComplete={() => setIntroDone(true)} />}
 
-      {/* Fixed sharp top nav bar */}
-      <header className="sticky top-0 z-40 h-16 px-4 sm:px-8 bg-[#0A0A0A] border-b-2 border-[#2A3136] flex items-center justify-between gap-4">
+      {/* Frosted sleek header */}
+      <header className="sticky top-0 z-40 h-16 px-4 sm:px-8 bg-[#0D0C0B]/80 backdrop-blur-xl border-b border-white/[0.08] flex items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <span className="inline-block w-8 h-8 bg-[#FF4D12] border-2 border-[#FFF4E0] flex items-center justify-center font-display text-lg text-[#0A0A0A] leading-none">
-            T
-          </span>
-          <span className="font-display text-2xl tracking-wide leading-none">
-            TWIGGY<span className="text-[#FF4D12]">.</span>
-          </span>
-          <span className="hidden sm:inline-block font-mono-num text-[10px] font-bold uppercase px-2 py-0.5 bg-[#FFD60A] text-[#0A0A0A]">
-            now showing
+          <div className="w-9 h-9 rounded-2xl bg-gradient-to-br from-[#FFD13B] to-[#FF5722] flex items-center justify-center text-[#0D0C0B] shadow-lg shadow-[#FF5722]/25">
+            <UtensilsCrossed className="w-4 h-4" />
+          </div>
+          <span className="font-display text-xl tracking-tight leading-none">
+            Twiggy<span className="text-[#FFD13B]">.</span>
           </span>
         </div>
 
@@ -213,8 +204,8 @@ export default function LandingTrailer({ onAuthenticated }: LandingTrailerProps)
           <button
             type="button"
             onClick={() => setSoundOn((s) => !s)}
-            aria-label={soundOn ? "Mute trailer sound" : "Unmute trailer sound"}
-            className="px-2.5 py-1.5 bg-[#12171A] hover:bg-[#FFD60A] text-[#FFF4E0] hover:text-[#0A0A0A] border border-[#2A3136] font-mono-num text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+            aria-label={soundOn ? "Mute sound" : "Enable sound"}
+            className="px-3 py-1.5 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition"
           >
             {soundOn ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
             <span className="hidden sm:inline">{soundOn ? "Sound on" : "Sound off"}</span>
@@ -225,70 +216,66 @@ export default function LandingTrailer({ onAuthenticated }: LandingTrailerProps)
             onClick={() =>
               authFormRef.current?.scrollIntoView({ behavior: "smooth", block: "center" })
             }
-            className="px-3.5 py-1.5 bg-[#FFD60A] text-[#0A0A0A] font-bold text-xs btn-hard cursor-pointer"
+            className="px-4 py-1.5 rounded-full bg-[#FFD13B] text-[#0D0C0B] font-bold text-xs shadow-lg shadow-[#FFD13B]/20 cursor-pointer hover:brightness-105 transition"
           >
             Start ordering
           </button>
         </div>
       </header>
 
-      {/* SCENE 2: Full-bleed HERO */}
-      <section className="relative min-h-[76vh] flex items-center border-b-2 border-[#2A3136] overflow-hidden">
-        {/* Background looping media with slow push-in */}
+      {/* Atmospheric Full-Bleed Hero */}
+      <section className="relative min-h-[74vh] flex items-center overflow-hidden border-b border-white/[0.08]">
         <div className="absolute inset-0">
           <img
             src="/images/north-indian.jpg"
-            alt="Slow push-in steaming curry and naan"
-            className="w-full h-full object-cover animate-push-in opacity-50"
+            alt="Warm steaming Indian curry and naan"
+            className="w-full h-full object-cover animate-push-in opacity-40"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#0A0A0A] via-[#072128]/80 to-[#0A0A0A]/45" />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0A0A0A] via-transparent to-[#0A0A0A]/40" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#0D0C0B] via-[#0D0C0B]/80 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#0D0C0B] via-transparent to-[#0D0C0B]/40" />
         </div>
 
-        <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-8 py-12 grid lg:grid-cols-12 gap-8 items-center">
+        <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-8 py-12 grid lg:grid-cols-12 gap-10 items-center">
           <div className="lg:col-span-7 space-y-5">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="font-mono-num text-xs font-bold uppercase px-2.5 py-1 bg-[#FF4D12] text-[#0A0A0A]">
-                120+ kitchens · 6 cities
+              <span className="px-3 py-1 rounded-full bg-[#FF5722]/20 border border-[#FF5722]/40 text-xs font-bold text-[#FFB099]">
+                120+ kitchens · 6 Indian cities
               </span>
               {fastestEta !== null && fastestEta < 30 && (
-                <span className="font-mono-num text-xs font-bold uppercase px-2.5 py-1 bg-[#C8FF00] text-[#0A0A0A] inline-flex items-center gap-1">
+                <span className="px-3 py-1 rounded-full bg-[#22D36B]/20 border border-[#22D36B]/40 text-xs font-bold text-[#6CF0A1] inline-flex items-center gap-1">
                   <Clock className="w-3.5 h-3.5" /> Under 30 mins
                 </span>
               )}
               {fastestEta !== null && fastestEta >= 30 && (
-                <span className="font-mono-num text-xs font-bold uppercase px-2.5 py-1 bg-[#12171A] text-[#FFD60A] border border-[#FFD60A]">
+                <span className="px-3 py-1 rounded-full bg-white/[0.08] border border-white/15 font-mono-num text-xs font-semibold text-[#FFD13B]">
                   Fastest now: {fastestEta} mins
                 </span>
               )}
             </div>
 
-            <h1 className="font-display text-6xl sm:text-8xl leading-[0.88] tracking-tight text-[#FFF4E0]">
-              <span className="block word-cut-1">BIG.</span>
-              <span className="block text-[#FFD60A] word-cut-2">CHEESY.</span>
-              <span className="block word-cut-3">
-                DELIVERED<span className="text-[#FF4D12]">.</span>
+            <h1 className="font-display text-5xl sm:text-7xl leading-[1.02] tracking-tight text-[#FFF7EA]">
+              <span className="block word-cut-1">Big.</span>
+              <span className="block bg-gradient-to-r from-[#FFD13B] to-[#FF7B29] bg-clip-text text-transparent word-cut-2">
+                Cheesy.
               </span>
+              <span className="block word-cut-3">Delivered hot.</span>
             </h1>
 
-            <p className="text-base sm:text-lg text-[#D1C4AC] max-w-xl font-medium leading-relaxed">
-              Browse real kitchens first. Order by chat, Hinglish, or voice. Every unsafe allergen and wrong-diet dish stays off your screen.
+            <p className="text-base sm:text-lg text-[#D5CCB8] max-w-xl leading-relaxed">
+              Browse real food in your city first. Order by chat, Hinglish, or voice — every allergen and diet rule enforced automatically.
             </p>
 
-            {/* Quick inline city selector (shows food in user's city immediately!) */}
+            {/* Sleek rounded city selector */}
             <div className="flex flex-wrap items-center gap-2 pt-1">
-              <span className="font-mono-num text-xs uppercase text-[#FFD60A] font-bold mr-1">
-                City:
-              </span>
               {CITIES.map((c) => (
                 <button
                   key={c}
                   type="button"
                   onClick={() => setCity(c)}
-                  className={`px-3 py-1.5 text-xs font-bold border-2 transition cursor-pointer ${
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition cursor-pointer ${
                     city === c
-                      ? "bg-[#FFD60A] text-[#0A0A0A] border-[#0A0A0A] shadow-hard"
-                      : "bg-[#0A0A0A] text-[#FFF4E0] border-[#2A3136] hover:border-[#FFD60A]"
+                      ? "bg-[#FFD13B] text-[#0D0C0B] shadow-md"
+                      : "bg-white/[0.07] text-[#E8DFCE] border border-white/10 hover:border-[#FFD13B]/50"
                   }`}
                 >
                   {c}
@@ -303,31 +290,28 @@ export default function LandingTrailer({ onAuthenticated }: LandingTrailerProps)
         </div>
       </section>
 
-      {/* SCENE 3: CH.01 — NOW SHOWING POSTER RAIL (Real data visible BEFORE signup!) */}
+      {/* CH.01 — Menu Rail */}
       <section className="max-w-7xl mx-auto px-4 sm:px-8 py-12 space-y-6">
-        <div className="chapter-card flex flex-wrap items-end justify-between gap-4 border-b-2 border-[#FFD60A] pb-4">
+        <div className="chapter-card flex flex-wrap items-end justify-between gap-4">
           <div>
-            <div className="font-mono-num text-xs uppercase tracking-[0.25em] text-[#FF4D12] font-bold">
-              CH.01 — NOW SHOWING IN {city.toUpperCase()}
+            <div className="text-xs font-bold uppercase tracking-[0.2em] text-[#FFD13B]">
+              Now showing in {city}
             </div>
-            <h2 className="font-display text-4xl sm:text-5xl text-[#FFF4E0] mt-1 leading-none">
-              TONIGHT&apos;S MENU
+            <h2 className="font-display text-3xl sm:text-4xl text-[#FFF7EA] mt-1">
+              Tonight&apos;s menu
             </h2>
           </div>
 
-          {/* Square diet tabs (zero pills!) */}
-          <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Filter menu by diet">
+          <div className="flex flex-wrap items-center gap-1.5 p-1 rounded-full bg-white/[0.05] border border-white/10">
             {(["veg", "jain", "eggetarian", "nonveg"] as Diet[]).map((d) => (
               <button
                 key={d}
                 type="button"
-                role="tab"
-                aria-selected={dietFilter === d}
                 onClick={() => setDietFilter(d)}
-                className={`px-3 py-1.5 text-xs font-bold uppercase border-2 cursor-pointer transition ${
+                className={`px-3.5 py-1.5 rounded-full text-xs font-bold capitalize cursor-pointer transition ${
                   dietFilter === d
-                    ? "bg-[#C8FF00] text-[#0A0A0A] border-[#0A0A0A] shadow-hard"
-                    : "bg-[#12171A] text-[#FFF4E0] border-[#2A3136] hover:border-[#C8FF00]"
+                    ? "bg-[#22D36B] text-[#0D0C0B] shadow"
+                    : "text-[#C9BFA9] hover:text-[#FFF7EA]"
                 }`}
               >
                 {d}
@@ -336,118 +320,95 @@ export default function LandingTrailer({ onAuthenticated }: LandingTrailerProps)
           </div>
         </div>
 
-        <p className="font-mono-num text-xs text-[#D1C4AC]">
+        <p className="text-xs text-[#C9BFA9]">
           {loadingMenu
             ? `Loading ${city} kitchens...`
-            : `${totalKitchens} open kitchens in ${city} matching ${dietFilter} filter.`}
+            : `${totalKitchens} open kitchens in ${city} matching ${dietFilter}.`}
         </p>
 
         {loadingMenu ? (
-          <div className="py-16 flex items-center justify-center gap-2 font-mono-num text-sm text-[#FFD60A]">
-            <Loader2 className="w-4 h-4 animate-spin" /> Loading tonight&apos;s lineup...
-          </div>
-        ) : dishes.length === 0 ? (
-          <div className="p-8 bg-[#12171A] border-2 border-[#FF4D12] shadow-hard-orange text-center animate-camera-shake">
-            <p className="font-display text-2xl text-[#FFD60A]">
-              scene not found. try a different craving.
-            </p>
-            <p className="text-xs text-[#D1C4AC] mt-2">
-              Switch city or diet filter above to explore more kitchens.
-            </p>
+          <div className="py-16 flex items-center justify-center gap-2 text-sm text-[#FFD13B]">
+            <Loader2 className="w-4 h-4 animate-spin" /> Loading menu...
           </div>
         ) : (
           <div className="flex gap-4 overflow-x-auto pb-4 snap-x snap-mandatory">
-            {dishes.map((dish) => {
-              const active = hoveredDishId === dish.id;
-              return (
-                <article
-                  key={dish.id}
-                  onMouseEnter={() => setHoveredDishId(dish.id)}
-                  onMouseLeave={() => setHoveredDishId(null)}
-                  onClick={() =>
-                    authFormRef.current?.scrollIntoView({ behavior: "smooth", block: "center" })
-                  }
-                  className="snap-start shrink-0 w-[230px] bg-[#12171A] border-2 border-[#2A3136] hover:border-[#FFD60A] shadow-hard cut-corner overflow-hidden flex flex-col cursor-pointer transition-transform duration-200 hover:-translate-y-1"
-                >
-                  <div className="relative h-[220px] overflow-hidden bg-[#0A0A0A]">
-                    <img
-                      src={getDishImage(dish.name, dish.cuisine)}
-                      alt={dish.name}
-                      loading="lazy"
-                      className={`w-full h-full object-cover ${
-                        active ? "poster-loop-active" : ""
-                      }`}
-                    />
-                    {/* Solid contrast strip for category label */}
-                    <span className="absolute top-0 left-0 px-2.5 py-1 bg-[#0A0A0A] text-[#FFF4E0] border-r-2 border-b-2 border-[#FFD60A] font-mono-num text-[10px] font-bold uppercase">
-                      {dish.cuisine}
-                    </span>
-                    <span
-                      className={`absolute top-0 right-0 px-2 py-1 font-mono-num text-[10px] font-bold uppercase ${
-                        dish.veg_type === "veg"
-                          ? "bg-[#C8FF00] text-[#0A0A0A]"
-                          : dish.veg_type === "egg"
-                          ? "bg-[#FFD60A] text-[#0A0A0A]"
-                          : "bg-[#FF4D12] text-[#0A0A0A]"
-                      }`}
-                    >
-                      {dish.veg_type}
-                    </span>
+            {dishes.map((dish) => (
+              <article
+                key={dish.id}
+                onClick={() =>
+                  authFormRef.current?.scrollIntoView({ behavior: "smooth", block: "center" })
+                }
+                className="group snap-start shrink-0 w-[238px] rounded-3xl bg-[#171513] border border-white/[0.09] hover:border-[#FFD13B]/50 overflow-hidden flex flex-col cursor-pointer transition-all duration-300 hover:-translate-y-1.5 shadow-xl"
+              >
+                <div className="relative h-[200px] overflow-hidden bg-[#0D0C0B]">
+                  <img
+                    src={getDishImage(dish.name, dish.cuisine)}
+                    alt={dish.name}
+                    loading="lazy"
+                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent" />
+                  <span className="absolute top-3 left-3 px-2.5 py-0.5 rounded-full bg-black/80 text-[#FFF7EA] text-[10px] font-bold">
+                    {dish.cuisine}
+                  </span>
+                  <span
+                    className={`absolute top-3 right-3 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
+                      dish.veg_type === "veg"
+                        ? "bg-[#22D36B] text-[#0D0C0B]"
+                        : dish.veg_type === "egg"
+                        ? "bg-[#FFD13B] text-[#0D0C0B]"
+                        : "bg-[#FF5722] text-white"
+                    }`}
+                  >
+                    {dish.veg_type}
+                  </span>
+                  <span className="absolute bottom-3 right-3 px-3 py-1 rounded-full bg-[#FFD13B] text-[#0D0C0B] font-mono-num text-xs font-bold shadow">
+                    {formatINR(dish.price)}
+                  </span>
+                </div>
 
-                    {/* Ticket-stub price notch */}
-                    <div className="ticket-notch absolute bottom-2 right-2 px-3 py-1 bg-[#FFD60A] text-[#0A0A0A] font-mono-num text-xs font-bold">
-                      {formatINR(dish.price)}
-                    </div>
+                <div className="p-4 flex-1 flex flex-col justify-between gap-2">
+                  <div>
+                    <h3 className="text-sm font-bold leading-snug text-[#FFF7EA] line-clamp-2 min-h-[2.5rem]">
+                      {dish.name}
+                    </h3>
+                    <p className="text-xs text-[#C9BFA9] mt-1">{dish.restaurant_name}</p>
                   </div>
-
-                  <div className="p-3.5 flex-1 flex flex-col justify-between gap-2">
-                    <div>
-                      <h3 className="font-display text-lg leading-tight text-[#FFF4E0] line-clamp-2 min-h-[2.6rem]">
-                        {dish.name}
-                      </h3>
-                      <p className="text-xs text-[#D1C4AC] mt-1 font-medium">
-                        {dish.restaurant_name}
-                      </p>
-                    </div>
-                    <div className="flex items-center justify-between pt-2 border-t border-[#2A3136] font-mono-num text-[11px]">
-                      <span className="text-[#FFD60A] inline-flex items-center gap-1 font-bold">
-                        <Flame className="w-3 h-3 text-[#FF4D12]" /> {dish.spice_level}/5
-                      </span>
-                      <span className="text-[#C8FF00] font-bold">{dish.eta_minutes}m</span>
-                    </div>
+                  <div className="flex items-center justify-between pt-2 border-t border-white/[0.08] font-mono-num text-[11px]">
+                    <span className="text-[#FFD13B] inline-flex items-center gap-1 font-bold">
+                      <Flame className="w-3 h-3 text-[#FF5722]" /> {dish.spice_level}/5
+                    </span>
+                    <span className="text-[#22D36B] font-bold">{dish.eta_minutes}m</span>
                   </div>
-                </article>
-              );
-            })}
+                </div>
+              </article>
+            ))}
           </div>
         )}
       </section>
 
-      {/* SCENE 4: CH.02 — 3-FIELD QUICK START (zero 10-field wall!) */}
+      {/* CH.02 — 3-field Quick Start */}
       <section ref={authFormRef} className="max-w-7xl mx-auto px-4 sm:px-8 pb-16 pt-4">
-        <div className="chapter-card border-b-2 border-[#FF4D12] pb-3 mb-6">
-          <div className="font-mono-num text-xs uppercase tracking-[0.25em] text-[#FFD60A] font-bold">
-            CH.02 — GET YOUR TICKET
+        <div className="chapter-card mb-6">
+          <div className="text-xs font-bold uppercase tracking-[0.2em] text-[#FF5722]">
+            Quick start
           </div>
-          <h2 className="font-display text-4xl sm:text-5xl text-[#FFF4E0] mt-1 leading-none">
-            3 FIELDS. THEN EAT.
+          <h2 className="font-display text-3xl sm:text-4xl text-[#FFF7EA] mt-1">
+            3 fields. Then eat.
           </h2>
         </div>
 
         <div className="grid lg:grid-cols-12 gap-6 items-start">
-          {/* 3-field Quick Start Form */}
-          <div className="lg:col-span-6 bg-[#12171A] border-2 border-[#FFD60A] shadow-hard-yellow p-6 sm:p-8">
-            <div className="flex gap-2 mb-5">
+          <div className="lg:col-span-6 rounded-3xl bg-[#171513] border border-white/10 shadow-2xl p-6 sm:p-8">
+            <div className="inline-flex gap-1 p-1 rounded-full bg-white/[0.05] border border-white/10 mb-5">
               <button
                 type="button"
                 onClick={() => {
                   setAuthMode("start");
                   setAuthError(null);
                 }}
-                className={`px-4 py-2 text-xs font-bold border-2 cursor-pointer ${
-                  authMode === "start"
-                    ? "bg-[#FFD60A] text-[#0A0A0A] border-[#0A0A0A]"
-                    : "bg-[#0A0A0A] text-[#FFF4E0] border-[#2A3136]"
+                className={`px-4 py-1.5 rounded-full text-xs font-bold cursor-pointer transition ${
+                  authMode === "start" ? "bg-[#FFD13B] text-[#0D0C0B]" : "text-[#C9BFA9]"
                 }`}
               >
                 Quick start
@@ -458,10 +419,8 @@ export default function LandingTrailer({ onAuthenticated }: LandingTrailerProps)
                   setAuthMode("login");
                   setAuthError(null);
                 }}
-                className={`px-4 py-2 text-xs font-bold border-2 cursor-pointer ${
-                  authMode === "login"
-                    ? "bg-[#FFD60A] text-[#0A0A0A] border-[#0A0A0A]"
-                    : "bg-[#0A0A0A] text-[#FFF4E0] border-[#2A3136]"
+                className={`px-4 py-1.5 rounded-full text-xs font-bold cursor-pointer transition ${
+                  authMode === "login" ? "bg-[#FFD13B] text-[#0D0C0B]" : "text-[#C9BFA9]"
                 }`}
               >
                 Sign in
@@ -469,7 +428,7 @@ export default function LandingTrailer({ onAuthenticated }: LandingTrailerProps)
             </div>
 
             {authError && (
-              <div className="mb-4 px-3 py-2 bg-[#2B0C0C] border-2 border-[#FF2D2D] text-[#FFD6D6] text-xs font-bold animate-camera-shake">
+              <div className="mb-4 px-3.5 py-2.5 rounded-2xl bg-[#2C1412] border border-[#FF5722]/40 text-[#FFD6CC] text-xs font-semibold">
                 {authError}
               </div>
             )}
@@ -477,13 +436,11 @@ export default function LandingTrailer({ onAuthenticated }: LandingTrailerProps)
             <form onSubmit={handleQuickStart} className="space-y-4">
               {authMode === "start" && (
                 <label className="block">
-                  <span className="font-mono-num text-xs font-bold uppercase text-[#FFD60A]">
-                    1. Your city
-                  </span>
+                  <span className="text-xs font-semibold text-[#C9BFA9]">City</span>
                   <select
                     value={city}
                     onChange={(e) => setCity(e.target.value)}
-                    className="mt-1 w-full px-3.5 py-2.5 bg-[#0A0A0A] border-2 border-[#2A3136] focus:border-[#FFD60A] text-sm text-[#FFF4E0]"
+                    className="mt-1 w-full px-4 py-2.5 rounded-2xl bg-[#0F0E0C] border border-white/10 focus:border-[#FFD13B]/60 text-sm text-[#FFF7EA]"
                   >
                     {CITIES.map((c) => (
                       <option key={c} value={c}>
@@ -495,23 +452,19 @@ export default function LandingTrailer({ onAuthenticated }: LandingTrailerProps)
               )}
 
               <label className="block">
-                <span className="font-mono-num text-xs font-bold uppercase text-[#FFD60A]">
-                  {authMode === "start" ? "2. Email" : "Email"}
-                </span>
+                <span className="text-xs font-semibold text-[#C9BFA9]">Email</span>
                 <input
                   required
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="priya@example.com"
-                  className="mt-1 w-full px-3.5 py-2.5 bg-[#0A0A0A] border-2 border-[#2A3136] focus:border-[#FFD60A] text-sm text-[#FFF4E0] placeholder:text-[#6B767C]"
+                  className="mt-1 w-full px-4 py-2.5 rounded-2xl bg-[#0F0E0C] border border-white/10 focus:border-[#FFD13B]/60 text-sm text-[#FFF7EA] placeholder:text-[#7D7466]"
                 />
               </label>
 
               <label className="block">
-                <span className="font-mono-num text-xs font-bold uppercase text-[#FFD60A]">
-                  {authMode === "start" ? "3. Password" : "Password"}
-                </span>
+                <span className="text-xs font-semibold text-[#C9BFA9]">Password</span>
                 <input
                   required
                   type="password"
@@ -519,28 +472,27 @@ export default function LandingTrailer({ onAuthenticated }: LandingTrailerProps)
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Min 6 characters"
-                  className="mt-1 w-full px-3.5 py-2.5 bg-[#0A0A0A] border-2 border-[#2A3136] focus:border-[#FFD60A] text-sm text-[#FFF4E0] placeholder:text-[#6B767C]"
+                  className="mt-1 w-full px-4 py-2.5 rounded-2xl bg-[#0F0E0C] border border-white/10 focus:border-[#FFD13B]/60 text-sm text-[#FFF7EA] placeholder:text-[#7D7466]"
                 />
               </label>
 
               <button
                 type="submit"
                 disabled={authLoading}
-                className="w-full py-3.5 bg-[#FF4D12] hover:bg-[#FFD60A] text-[#0A0A0A] font-display text-2xl tracking-wide btn-hard flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+                className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-[#FFD13B] to-[#FF7B29] text-[#0D0C0B] font-bold text-sm btn-hard flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
               >
-                {authLoading && <Loader2 className="w-5 h-5 animate-spin" />}
-                {authMode === "start" ? "Enter the kitchen" : "Sign in"}
+                {authLoading && <Loader2 className="w-4 h-4 animate-spin" />}
+                {authMode === "start" ? "Enter the kitchen →" : "Sign in"}
               </button>
-              <p className="text-xs text-[#D1C4AC]">
-                Allergens, address, and budget can be customized anytime inside your profile after you browse.
+              <p className="text-xs text-[#9D9380]">
+                Allergens, address, and budget can be customized anytime in your profile after you browse.
               </p>
             </form>
           </div>
 
-          {/* 1-click Demo Profiles */}
           <div className="lg:col-span-6 space-y-3">
-            <div className="font-mono-num text-xs uppercase font-bold text-[#C8FF00]">
-              Or jump right in with a pre-configured pass:
+            <div className="text-xs font-bold uppercase tracking-wider text-[#22D36B]">
+              Or try a one-click tasting profile
             </div>
             {DEMO_TICKETS.map((t) => (
               <button
@@ -548,15 +500,20 @@ export default function LandingTrailer({ onAuthenticated }: LandingTrailerProps)
                 type="button"
                 disabled={authLoading}
                 onClick={() => handleDemoTicket(t)}
-                className="w-full p-4 bg-[#12171A] hover:bg-[#FFD60A] text-[#FFF4E0] hover:text-[#0A0A0A] border-2 border-[#2A3136] hover:border-[#0A0A0A] shadow-hard flex items-center justify-between gap-4 cursor-pointer transition group"
+                className="group w-full p-3.5 rounded-2xl bg-[#171513] hover:bg-[#FFD13B] text-[#FFF7EA] hover:text-[#0D0C0B] border border-white/10 hover:border-[#FFD13B] flex items-center gap-4 cursor-pointer transition shadow-lg"
               >
-                <div className="text-left">
-                  <div className="font-display text-2xl leading-none">{t.label}</div>
-                  <div className="font-mono-num text-xs mt-1 text-[#FFD60A] group-hover:text-[#0A0A0A] font-bold">
+                <img
+                  src={t.img}
+                  alt={t.label}
+                  className="w-14 h-14 rounded-2xl object-cover shrink-0 ring-1 ring-white/15"
+                />
+                <div className="text-left flex-1">
+                  <div className="font-bold text-base leading-tight capitalize">{t.label}</div>
+                  <div className="font-mono-num text-xs mt-0.5 text-[#FFD13B] group-hover:text-[#0D0C0B]/80 font-semibold">
                     {t.city} · Budget ₹{t.budget}
                   </div>
                 </div>
-                <ArrowRight className="w-6 h-6 shrink-0" />
+                <ArrowRight className="w-5 h-5 shrink-0" />
               </button>
             ))}
           </div>

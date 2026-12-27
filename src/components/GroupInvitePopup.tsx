@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Copy, ExternalLink, Loader2, Users, X } from "lucide-react";
+import { Check, Copy, ExternalLink, Loader2, Sparkles, Users, X } from "lucide-react";
 
 interface GroupInvitePopupProps {
   groupCode: string;
@@ -11,10 +11,6 @@ interface GroupInvitePopupProps {
   onPullItems: () => Promise<void>;
 }
 
-/**
- * Sharp top-center Watch Party modal (zero circles, zero ovals).
- * Host is labeled "Director." with a crisp X close button at the top-right corner.
- */
 export default function GroupInvitePopup({
   groupCode,
   groupLink,
@@ -42,61 +38,56 @@ export default function GroupInvitePopup({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center pt-10 sm:pt-16 px-4 bg-black/80"
+      className="fixed inset-0 z-50 flex items-start justify-center pt-10 sm:pt-16 px-4 bg-black/75 backdrop-blur-sm"
       onClick={onClose}
     >
       <div
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-label="Watch party invite"
-        className="relative w-full max-w-md border-2 border-[#FFD60A] bg-[#072128] text-[#FFF4E0] shadow-hard-orange p-6"
+        className="relative w-full max-w-md rounded-3xl border border-[#FFD13B]/40 bg-gradient-to-b from-[#6B0A1A] via-[#4A0712] to-[#23040A] text-[#FFF7EA] shadow-2xl p-6 text-center"
       >
-        {/* Top-right X button (sharp square) */}
         <button
           type="button"
           onClick={onClose}
-          aria-label="Close watch party invite"
-          className="absolute top-3 right-3 w-8 h-8 bg-[#0A0A0A] hover:bg-[#FFD60A] text-[#FFF4E0] hover:text-[#0A0A0A] border-2 border-[#FFF4E0] flex items-center justify-center cursor-pointer"
+          aria-label="Close invite"
+          className="absolute top-4 right-4 w-9 h-9 rounded-full bg-black/40 hover:bg-[#FFD13B] text-[#FFF7EA] hover:text-[#0D0C0B] border border-white/20 flex items-center justify-center cursor-pointer transition"
         >
           <X className="w-4 h-4" />
         </button>
 
-        <div className="inline-flex items-center gap-1.5 px-2 py-0.5 bg-[#FFD60A] text-[#0A0A0A] font-mono-num text-[10px] font-bold uppercase mb-3">
-          <Users className="w-3 h-3" /> Watch party · {groupCode}
+        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFD13B] text-[#0D0C0B] text-[11px] font-bold mb-3">
+          <Users className="w-3.5 h-3.5" /> Watch party · {groupCode}
         </div>
 
-        <h2 className="font-display text-4xl leading-none">WILL YOU...</h2>
+        <h2 className="font-display text-3xl leading-tight">Will you...</h2>
 
-        {/* Sharp square framed dish reveal */}
-        <div className="relative mx-auto my-5 w-40 h-40 border-4 border-[#FFD60A] bg-[#0A0A0A] shadow-hard-orange overflow-hidden">
-          <img
-            src="/images/north-indian.jpg"
-            alt="Group feast preview"
-            className="w-full h-full object-cover animate-push-in"
-          />
-          <span className="absolute bottom-0 inset-x-0 bg-[#0A0A0A] text-[#C8FF00] font-mono-num text-[10px] font-bold uppercase text-center py-0.5 border-t border-[#FFD60A]">
-            Director: {hostName}
-          </span>
+        <div className="relative mx-auto my-5 w-44 h-40 flex items-center justify-center">
+          <div className="absolute inset-0 rounded-full bg-[#FFD13B]/25 blur-2xl animate-pulse" />
+          <div className="absolute top-0 w-32 h-14 rounded-t-3xl bg-gradient-to-b from-[#A3142C] to-[#5E0A18] border border-white/20 -rotate-3" />
+          <div className="absolute bottom-2 w-36 h-22 rounded-3xl bg-gradient-to-b from-[#8A1025] to-[#3B050E] border border-[#FFD13B]/40 shadow-2xl" />
+          <div className="relative z-10 w-28 h-28 rounded-full overflow-hidden ring-4 ring-[#FFD13B] shadow-xl animate-float-gentle">
+            <img src="/images/north-indian.jpg" alt="Group feast" className="w-full h-full object-cover" />
+          </div>
+          <Sparkles className="absolute top-2 left-2 w-5 h-5 text-[#FFD13B]" />
         </div>
 
-        <p className="font-display text-3xl text-[#FFD60A] leading-none">
-          FEAST WITH US?
-        </p>
-        <p className="text-xs text-[#D1C4AC] mt-2">
-          Share this ticket. Friends pick dishes with zero login required.
+        <p className="font-display text-2xl text-[#FFD13B]">feast with us?</p>
+        <p className="text-xs text-[#F5D6DC] mt-1.5">
+          Director: <span className="font-bold text-white">{hostName}</span> · Share link so friends can add dishes with zero login.
         </p>
 
-        <div className="mt-4 flex items-center gap-2 bg-[#0A0A0A] border-2 border-[#2A3136] p-1.5">
+        <div className="mt-4 flex items-center gap-2 rounded-2xl bg-black/45 border border-white/20 p-1.5">
           <input
             readOnly
             value={groupLink}
             aria-label="Shareable watch party link"
-            className="flex-1 bg-transparent font-mono-num text-xs text-[#FFF4E0] px-2 focus:outline-none truncate"
+            className="flex-1 bg-transparent font-mono-num text-xs text-[#FFF7EA] px-2 focus:outline-none truncate"
           />
           <button
             type="button"
             onClick={handleCopy}
-            className="px-3 py-1.5 bg-[#FFD60A] text-[#0A0A0A] font-mono-num text-xs font-bold uppercase inline-flex items-center gap-1 shrink-0 cursor-pointer"
+            className="px-3.5 py-1.5 rounded-xl bg-[#FFD13B] text-[#0D0C0B] text-xs font-bold inline-flex items-center gap-1 shrink-0 cursor-pointer"
           >
             {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
             {copied ? "Copied" : "Copy"}
@@ -108,7 +99,7 @@ export default function GroupInvitePopup({
             href={groupLink}
             target="_blank"
             rel="noreferrer"
-            className="py-2.5 bg-[#0A0A0A] hover:bg-[#1C2328] border-2 border-[#FFF4E0] text-xs font-bold text-[#FFF4E0] inline-flex items-center justify-center gap-1.5"
+            className="py-2.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-xs font-bold text-[#FFF7EA] inline-flex items-center justify-center gap-1.5 transition"
           >
             <ExternalLink className="w-3.5 h-3.5" /> Open page
           </a>
@@ -116,7 +107,7 @@ export default function GroupInvitePopup({
             type="button"
             disabled={pulling}
             onClick={handlePull}
-            className="py-2.5 bg-[#C8FF00] hover:bg-[#FFD60A] text-[#0A0A0A] btn-hard text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
+            className="py-2.5 rounded-xl bg-[#22D36B] hover:bg-[#3CE080] text-[#0D0C0B] text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
           >
             {pulling && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
             Pull items

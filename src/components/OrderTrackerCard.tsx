@@ -23,10 +23,6 @@ function sceneIndexForStatus(status: OrderRecord["status"]): number {
   return 0;
 }
 
-/**
- * Scene 7: Film-strip order tracker with crisp rectangular sprocket holes,
- * scenes Cooking -> On the bike -> At your door, and large mono ETA countdown.
- */
 export default function OrderTrackerCard({
   initialOrder,
   onOrderUpdated,
@@ -50,23 +46,18 @@ export default function OrderTrackerCard({
         if (data.type === "order" && data.order) {
           setOrder(data.order);
           onOrderUpdated?.(data.order);
-        } else if (data.type === "done") {
-          es.close();
-        }
+        } else if (data.type === "done") es.close();
       } catch {
-        // ignore parse errors
+        // ignore
       }
     };
     es.onerror = () => es.close();
     return () => es.close();
   }, [order.id, order.status, onOrderUpdated]);
 
-  // Countdown tick (mono display)
   useEffect(() => {
     if (order.status === "DELIVERED" || order.status === "CANCELLED") return;
-    const t = setInterval(() => {
-      setSecondsLeft((s) => Math.max(0, s - 1));
-    }, 1000);
+    const t = setInterval(() => setSecondsLeft((s) => Math.max(0, s - 1)), 1000);
     return () => clearInterval(t);
   }, [order.status]);
 
@@ -115,46 +106,44 @@ export default function OrderTrackerCard({
   }
 
   return (
-    <div className="bg-[#0A0A0A] border-2 border-[#FFD60A] shadow-hard overflow-hidden">
-      {/* Top film sprocket holes */}
+    <div className="rounded-3xl bg-[#171513] border border-white/10 shadow-2xl overflow-hidden">
       <div className="sprocket-strip" aria-hidden="true">
         {Array.from({ length: 12 }).map((_, i) => (
           <span key={`t-${i}`} className="sprocket-hole" />
         ))}
       </div>
 
-      <div className="p-4 space-y-3 bg-[#12171A] border-y-2 border-[#2A3136]">
+      <div className="p-5 space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <div className="flex items-center gap-2">
-              <span className="font-mono-num text-xs font-bold text-[#FFF4E0]">{order.id}</span>
+              <span className="font-mono-num text-xs font-bold text-[#FFF7EA]">{order.id}</span>
               <span
-                className={`font-mono-num text-[10px] font-bold uppercase px-2 py-0.5 ${
+                className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase ${
                   order.status === "CANCELLED"
-                    ? "bg-[#FF2D2D] text-[#0A0A0A]"
+                    ? "bg-red-500/20 text-red-300"
                     : order.status === "DELIVERED"
-                    ? "bg-[#C8FF00] text-[#0A0A0A]"
-                    : "bg-[#FFD60A] text-[#0A0A0A]"
+                    ? "bg-[#22D36B] text-[#0D0C0B]"
+                    : "bg-[#FFD13B] text-[#0D0C0B]"
                 }`}
               >
                 {order.status.replace(/_/g, " ")}
               </span>
             </div>
-            <p className="text-xs text-[#D1C4AC] mt-1">
+            <p className="text-xs text-[#C9BFA9] mt-1">
               {order.restaurant_names.join(", ")} · {formatINR(order.total)}
             </p>
           </div>
 
-          {/* Large mono ETA countdown */}
           <div className="text-right">
-            <div className="font-mono-num text-[10px] uppercase text-[#D1C4AC]">
+            <div className="text-[10px] uppercase tracking-wider text-[#C9BFA9] font-semibold">
               {order.status === "DELIVERED"
-                ? "wrapped"
+                ? "Delivered"
                 : order.status === "CANCELLED"
-                ? "cut"
-                : "eta countdown"}
+                ? "Cancelled"
+                : "ETA countdown"}
             </div>
-            <div className="font-mono-num text-3xl font-bold text-[#FFD60A] leading-none">
+            <div className="font-mono-num text-2xl sm:text-3xl font-bold text-[#FFD13B] leading-none mt-0.5">
               {order.status === "DELIVERED"
                 ? "00:00"
                 : order.status === "CANCELLED"
@@ -165,29 +154,29 @@ export default function OrderTrackerCard({
         </div>
 
         {order.status === "CANCELLED" ? (
-          <div className="p-3 bg-[#2B0C0C] border-2 border-[#FF2D2D] text-[#FFD6D6] text-xs font-bold flex items-center gap-2">
+          <div className="p-3 rounded-2xl bg-[#2C1412] border border-[#FF5722]/40 text-[#FFD6CC] text-xs font-semibold flex items-center gap-2">
             <XCircle className="w-4 h-4" /> Order cancelled.
           </div>
         ) : (
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-3 gap-2.5">
             {SCENES.map((scene, idx) => {
               const reached = idx <= activeScene;
               const current = idx === activeScene;
               return (
                 <div
                   key={scene.key}
-                  className={`p-2.5 border-2 ${
+                  className={`p-3 rounded-2xl border transition ${
                     current
-                      ? "bg-[#FFD60A] text-[#0A0A0A] border-[#0A0A0A]"
+                      ? "bg-[#FFD13B] text-[#0D0C0B] border-[#FFD13B] shadow-md"
                       : reached
-                      ? "bg-[#C8FF00] text-[#0A0A0A] border-[#0A0A0A]"
-                      : "bg-[#0A0A0A] text-[#D1C4AC] border-[#2A3136]"
+                      ? "bg-[#22D36B]/20 text-[#6CF0A1] border-[#22D36B]/40"
+                      : "bg-white/[0.04] text-[#9D9380] border-white/[0.08]"
                   }`}
                 >
                   <div className="font-mono-num text-[10px] font-bold opacity-75">
                     SC.{scene.frame}
                   </div>
-                  <div className="font-display text-base leading-tight">{scene.label}</div>
+                  <div className="font-bold text-sm leading-tight mt-0.5">{scene.label}</div>
                 </div>
               );
             })}
@@ -195,26 +184,26 @@ export default function OrderTrackerCard({
         )}
 
         {!compact && (
-          <div className="pt-2 border-t border-[#2A3136] space-y-1">
+          <div className="pt-3 border-t border-white/[0.08] space-y-1.5">
             {order.items.map((item) => (
-              <div key={item.dish_id} className="flex justify-between text-xs text-[#FFF4E0]">
+              <div key={item.dish_id} className="flex justify-between text-xs text-[#FFF7EA]">
                 <span>
                   {item.quantity}× {item.dish_name}
                 </span>
-                <span className="font-mono-num text-[#FFD60A] font-bold">
+                <span className="font-mono-num text-[#FFD13B] font-bold">
                   {formatINR(item.line_total)}
                 </span>
               </div>
             ))}
-            <div className="flex items-center gap-1.5 text-[11px] text-[#D1C4AC] pt-1">
-              <MapPin className="w-3 h-3 text-[#C8FF00] shrink-0" />
+            <div className="flex items-center gap-1.5 text-[11px] text-[#C9BFA9] pt-1">
+              <MapPin className="w-3.5 h-3.5 text-[#22D36B] shrink-0" />
               <span className="truncate">{order.delivery_address}</span>
             </div>
           </div>
         )}
 
         {error && (
-          <div className="p-2 bg-[#2B0C0C] border border-[#FF2D2D] text-[#FFD6D6] text-xs font-bold">
+          <div className="p-2.5 rounded-xl bg-[#2C1412] text-[#FFD6CC] text-xs font-semibold">
             {error}
           </div>
         )}
@@ -226,10 +215,10 @@ export default function OrderTrackerCard({
                 type="button"
                 disabled={busy}
                 onClick={handleAdvance}
-                className="px-3 py-1.5 bg-[#0A0A0A] hover:bg-[#FFD60A] text-[#FFF4E0] hover:text-[#0A0A0A] border-2 border-[#2A3136] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                className="px-3.5 py-1.5 rounded-full bg-white/[0.08] hover:bg-[#FFD13B] text-[#FFF7EA] hover:text-[#0D0C0B] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition disabled:opacity-50"
               >
                 <FastForward className="w-3.5 h-3.5" />
-                Next scene ({rawIdx + 1}/5)
+                Advance ({rawIdx + 1}/5)
               </button>
             )}
             {canCancel && (
@@ -237,7 +226,7 @@ export default function OrderTrackerCard({
                 type="button"
                 disabled={busy}
                 onClick={handleCancel}
-                className="px-3 py-1.5 bg-[#2B0C0C] hover:bg-[#FF2D2D] text-[#FFD6D6] hover:text-[#0A0A0A] border-2 border-[#FF2D2D] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                className="px-3.5 py-1.5 rounded-full bg-red-500/15 hover:bg-red-500 text-red-300 hover:text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition disabled:opacity-50"
               >
                 <XCircle className="w-3.5 h-3.5" />
                 Cancel order
@@ -247,7 +236,6 @@ export default function OrderTrackerCard({
         )}
       </div>
 
-      {/* Bottom film sprocket holes */}
       <div className="sprocket-strip" aria-hidden="true">
         {Array.from({ length: 12 }).map((_, i) => (
           <span key={`b-${i}`} className="sprocket-hole" />

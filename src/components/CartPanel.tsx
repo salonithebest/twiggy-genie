@@ -12,6 +12,7 @@ import {
   Minus,
   Plus,
   ShoppingBag,
+  Sparkles,
   Trash2,
   Users,
   X,
@@ -24,6 +25,7 @@ import GroupInvitePopup from "./GroupInvitePopup";
 interface CartPanelProps {
   user: PublicUser;
   cart: CartSummary | null;
+  safeDishes?: { id: string; name: string; cuisine: string }[];
   onCartUpdated: (cart: CartSummary) => void;
   onOrderPlaced: (order: OrderRecord) => void;
   isDrawer?: boolean;
@@ -35,6 +37,7 @@ interface CartPanelProps {
 export default function CartPanel({
   user,
   cart,
+  safeDishes = [],
   onCartUpdated,
   onOrderPlaced,
   isDrawer = false,
@@ -143,7 +146,7 @@ export default function CartPanel({
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error || "Could not start watch party.");
+        setError(data.error || "Could not start group order.");
         return;
       }
       const fullUrl = `${window.location.origin}${data.share_path}`;
@@ -184,24 +187,34 @@ export default function CartPanel({
       ? Math.min(100, Math.round((cart.total / cart.default_budget) * 100))
       : 0;
 
+  // Distinct collage photos for warm inviting empty bag state
+  const emptyPhotos = [
+    safeDishes[0] ? getDishImage(safeDishes[0].name, safeDishes[0].cuisine) : "/images/north-indian.jpg",
+    "/images/south-indian.jpg",
+    "/images/street-food.jpg",
+    "/images/desserts.jpg",
+  ];
+
   return (
     <aside
       key={shakeKey > 0 ? `bag-${shakeKey}` : "bag-static"}
-      className={`h-full flex flex-col bg-[#12171A] overflow-hidden ${
+      className={`h-full flex flex-col bg-[#171513]/95 overflow-hidden ${
         shakeKey > 0 ? "animate-camera-shake" : ""
       } ${
-        isDrawer ? "w-full border-l-2 border-[#FFD60A]" : "border-2 border-[#2A3136] shadow-hard"
+        isDrawer
+          ? "w-full border-l border-white/10"
+          : "rounded-3xl border border-white/[0.09] shadow-2xl"
       }`}
     >
       {/* Header */}
-      <div className="px-4 py-3 bg-[#0A0A0A] border-b-2 border-[#2A3136] flex items-center justify-between gap-2 shrink-0">
+      <div className="px-5 py-3.5 bg-[#141210] border-b border-white/[0.08] flex items-center justify-between gap-2 shrink-0">
         <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 bg-[#FFD60A] text-[#0A0A0A] border-2 border-[#0A0A0A] flex items-center justify-center">
+          <div className="w-9 h-9 rounded-2xl bg-[#FFD13B]/15 text-[#FFD13B] flex items-center justify-center">
             <ShoppingBag className="w-4 h-4" />
           </div>
           <div>
-            <h2 className="font-display text-lg text-[#FFF4E0] leading-none">YOUR BAG</h2>
-            <p className="font-mono-num text-[11px] text-[#D1C4AC]">
+            <h2 className="font-display text-base text-[#FFF7EA] leading-none">Your Bag</h2>
+            <p className="font-mono-num text-[11px] text-[#C9BFA9] mt-0.5">
               {cart?.item_count ?? 0} item{(cart?.item_count ?? 0) === 1 ? "" : "s"}
               {cart && cart.eta_minutes > 0 ? ` · ${cart.eta_minutes}m` : ""}
             </p>
@@ -214,7 +227,7 @@ export default function CartPanel({
               type="button"
               disabled={busy}
               onClick={clearAll}
-              className="px-2 py-1 bg-[#1C2328] hover:bg-[#FF2D2D] text-[#FFF4E0] hover:text-[#0A0A0A] font-mono-num text-[10px] font-bold uppercase cursor-pointer"
+              className="px-2.5 py-1 rounded-full bg-white/[0.06] hover:bg-red-500/20 text-[11px] font-semibold text-[#C9BFA9] hover:text-red-300 cursor-pointer transition"
             >
               Clear
             </button>
@@ -224,7 +237,7 @@ export default function CartPanel({
               type="button"
               onClick={onExpandFull}
               aria-label="Expand full bag drawer"
-              className="p-1.5 bg-[#1C2328] hover:bg-[#FFD60A] text-[#FFF4E0] hover:text-[#0A0A0A] border border-[#2A3136] cursor-pointer"
+              className="p-2 rounded-full bg-white/[0.06] hover:bg-[#FFD13B] text-[#C9BFA9] hover:text-[#0D0C0B] cursor-pointer transition"
             >
               <Maximize2 className="w-3.5 h-3.5" />
             </button>
@@ -234,7 +247,7 @@ export default function CartPanel({
               type="button"
               onClick={onCloseDrawer}
               aria-label="Close bag drawer"
-              className="p-1.5 bg-[#1C2328] hover:bg-[#FFD60A] text-[#FFF4E0] hover:text-[#0A0A0A] border border-[#2A3136] cursor-pointer"
+              className="p-2 rounded-full bg-white/[0.06] hover:bg-[#FFD13B] text-[#FFF7EA] hover:text-[#0D0C0B] cursor-pointer transition"
             >
               <X className="w-4 h-4" />
             </button>
@@ -242,14 +255,14 @@ export default function CartPanel({
         </div>
       </div>
 
-      {/* Watch Party strip */}
-      <div className="px-4 py-2 bg-[#072128] border-b border-[#2A3136] shrink-0">
+      {/* Group Order button */}
+      <div className="px-4 py-2.5 border-b border-white/[0.06] bg-[#191614] shrink-0">
         {!groupLink ? (
           <button
             type="button"
             disabled={busy}
             onClick={handleCreateGroup}
-            className="w-full py-1.5 bg-[#0A0A0A] hover:bg-[#FFD60A] text-[#FFF4E0] hover:text-[#0A0A0A] border-2 border-[#FFD60A] font-mono-num text-[11px] font-bold uppercase inline-flex items-center justify-center gap-1.5 cursor-pointer transition"
+            className="w-full py-2 rounded-2xl border border-dashed border-[#FFD13B]/40 hover:border-[#FFD13B] hover:bg-[#FFD13B]/10 text-xs font-semibold text-[#FFD13B] inline-flex items-center justify-center gap-1.5 cursor-pointer transition"
           >
             <Users className="w-3.5 h-3.5" /> Start watch party (group order)
           </button>
@@ -258,7 +271,7 @@ export default function CartPanel({
             <button
               type="button"
               onClick={() => setInviteOpen(true)}
-              className="flex-1 py-1.5 bg-[#FF4D12] text-[#0A0A0A] font-mono-num text-[11px] font-bold uppercase cursor-pointer"
+              className="flex-1 py-1.5 rounded-xl bg-gradient-to-r from-[#7C0D20] to-[#A3142C] text-xs font-bold text-[#FFF7EA] cursor-pointer shadow"
             >
               Party {groupCode} · Invite
             </button>
@@ -270,7 +283,7 @@ export default function CartPanel({
                 setTimeout(() => setCopied(false), 1800);
               }}
               aria-label="Copy watch party link"
-              className="p-1.5 bg-[#0A0A0A] text-[#FFD60A] border border-[#FFD60A] cursor-pointer"
+              className="p-2 rounded-xl bg-white/[0.08] text-[#FFD13B] cursor-pointer"
             >
               {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
             </button>
@@ -278,7 +291,7 @@ export default function CartPanel({
               type="button"
               disabled={busy}
               onClick={handleMergeGroup}
-              className="px-2.5 py-1.5 bg-[#C8FF00] text-[#0A0A0A] font-mono-num text-[11px] font-bold uppercase cursor-pointer"
+              className="px-3 py-1.5 rounded-xl bg-[#22D36B] text-[#0D0C0B] text-xs font-bold cursor-pointer"
             >
               Pull
             </button>
@@ -288,61 +301,72 @@ export default function CartPanel({
 
       {/* Free Delivery Progress */}
       {items.length > 0 && cart && (
-        <div className="px-4 py-2 bg-[#0A0A0A] border-b border-[#2A3136] shrink-0">
-          <div className="flex justify-between font-mono-num text-[10px] font-bold uppercase mb-1">
+        <div className="px-4 py-2.5 bg-[#141210] border-b border-white/[0.06] shrink-0">
+          <div className="flex justify-between text-[11px] font-semibold mb-1.5">
             {remaining > 0 ? (
-              <span className="text-[#D1C4AC]">
-                Add <strong className="text-[#FFD60A]">{formatINR(remaining)}</strong> for free delivery
+              <span className="text-[#C9BFA9]">
+                Add <strong className="text-[#FFD13B]">{formatINR(remaining)}</strong> more for free delivery
               </span>
             ) : (
-              <span className="text-[#C8FF00]">Free delivery unlocked</span>
+              <span className="text-[#22D36B] inline-flex items-center gap-1">
+                <Sparkles className="w-3 h-3" /> Free delivery unlocked!
+              </span>
             )}
-            <span className="text-[#D1C4AC]">{freePct}%</span>
+            <span className="font-mono-num text-[#B8AE9A]">{freePct}%</span>
           </div>
-          <div className="h-1.5 w-full bg-[#2A3136]">
+          <div className="h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
             <div
-              className="h-full bg-[#C8FF00] transition-all duration-300"
+              className="h-full rounded-full bg-gradient-to-r from-[#FFD13B] to-[#22D36B] transition-all duration-500"
               style={{ width: `${freePct}%` }}
             />
           </div>
         </div>
       )}
 
-      {/* Roomy Items List (no truncated dish names!) */}
-      <div className="flex-1 min-h-0 overflow-y-auto px-3.5 py-3 space-y-2.5">
+      {/* Roomy Items List */}
+      <div className="flex-1 min-h-0 overflow-y-auto px-4 py-3 space-y-3">
         {error && (
-          <div className="p-2.5 bg-[#2B0C0C] border-2 border-[#FF2D2D] text-[#FFD6D6] text-xs font-bold flex items-start gap-2 animate-camera-shake">
-            <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-[#FF2D2D]" />
+          <div className="p-3 rounded-2xl bg-[#2C1614] border border-[#FF5722]/40 text-[#FFD6CC] text-xs font-medium flex items-start gap-2">
+            <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-[#FF5722]" />
             <span>{error}</span>
           </div>
         )}
 
         {items.length === 0 ? (
-          <div className="h-full flex flex-col items-center justify-center text-center py-8 px-4 space-y-3">
-            <div className="font-mono-num text-[10px] uppercase px-2 py-0.5 bg-[#2A3136] text-[#FFD60A]">
-              reel empty
+          <div className="h-full flex flex-col items-center justify-center text-center py-6 px-4 space-y-5">
+            <div className="grid grid-cols-2 gap-2.5 w-44">
+              {emptyPhotos.map((src, i) => (
+                <img
+                  key={`${src}-${i}`}
+                  src={src}
+                  alt=""
+                  className={`w-full h-18 object-cover rounded-2xl border border-white/10 shadow-lg ${
+                    i % 2 === 0 ? "-rotate-2" : "rotate-2"
+                  }`}
+                />
+              ))}
             </div>
-            <p className="font-display text-2xl text-[#FFF4E0] leading-tight">
-              scene not found. try a different craving.
-            </p>
-            <p className="text-xs text-[#D1C4AC]">
-              Add a dish from the menu rail or ask Genie in chat.
-            </p>
+            <div>
+              <p className="font-display text-lg text-[#FFF7EA]">Your bag is empty</p>
+              <p className="text-xs text-[#C9BFA9] mt-1 max-w-[220px] leading-relaxed">
+                Pick a dish from the menu or tell Genie what you&apos;re craving tonight.
+              </p>
+            </div>
           </div>
         ) : (
           items.map((item) => (
             <div
               key={item.dish_id}
-              className="p-3 bg-[#0A0A0A] border-2 border-[#2A3136] hover:border-[#FFD60A] flex gap-3 items-start shadow-hard"
+              className="p-3 rounded-2xl bg-[#1E1B18] border border-white/[0.08] hover:border-[#FFD13B]/40 flex gap-3 items-start transition shadow-md"
             >
               <img
                 src={getDishImage(item.dish_name)}
                 alt={item.dish_name}
-                className="w-16 h-16 object-cover shrink-0 border border-[#FFD60A]"
+                className="w-16 h-16 rounded-xl object-cover shrink-0 ring-1 ring-white/10"
               />
               <div className="flex-1 min-w-0">
                 <div className="flex items-start justify-between gap-2">
-                  <h3 className="font-display text-base leading-tight text-[#FFF4E0] line-clamp-2">
+                  <h3 className="text-sm font-bold leading-snug text-[#FFF7EA] line-clamp-2">
                     {item.dish_name}
                   </h3>
                   <button
@@ -350,30 +374,30 @@ export default function CartPanel({
                     disabled={busy}
                     onClick={() => updateQty(item.dish_id, 0)}
                     aria-label={`Remove ${item.dish_name}`}
-                    className="p-1 text-[#D1C4AC] hover:text-[#FF2D2D] shrink-0 cursor-pointer"
+                    className="p-1 rounded-lg text-[#9D9380] hover:text-red-400 hover:bg-red-500/10 shrink-0 cursor-pointer transition"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
                 </div>
 
-                <p className="text-xs text-[#D1C4AC] mt-0.5">{item.restaurant_name}</p>
+                <p className="text-xs text-[#C9BFA9] mt-0.5">{item.restaurant_name}</p>
 
-                <div className="flex items-center justify-between gap-2 mt-2 flex-wrap">
-                  <span className="font-mono-num text-sm font-bold text-[#FFD60A]">
+                <div className="flex items-center justify-between gap-2 mt-2.5 flex-wrap">
+                  <span className="font-mono-num text-sm font-bold text-[#FFD13B]">
                     {formatINR(item.line_total)}
                   </span>
 
-                  <div className="inline-flex items-center border-2 border-[#2A3136] bg-[#12171A]">
+                  <div className="inline-flex items-center gap-1 rounded-full bg-[#12100E] border border-white/10 px-1 py-0.5">
                     <button
                       type="button"
                       disabled={busy}
                       onClick={() => updateQty(item.dish_id, item.quantity - 1)}
                       aria-label={`Decrease quantity of ${item.dish_name}`}
-                      className="p-1.5 text-[#FFF4E0] hover:bg-[#FFD60A] hover:text-[#0A0A0A] cursor-pointer"
+                      className="p-1 rounded-full text-[#C9BFA9] hover:text-[#FFD13B] cursor-pointer"
                     >
                       <Minus className="w-3 h-3" />
                     </button>
-                    <span className="font-mono-num text-xs font-bold min-w-[24px] text-center">
+                    <span className="font-mono-num text-xs font-bold min-w-[20px] text-center">
                       {item.quantity}
                     </span>
                     <button
@@ -381,7 +405,7 @@ export default function CartPanel({
                       disabled={busy}
                       onClick={() => updateQty(item.dish_id, item.quantity + 1)}
                       aria-label={`Increase quantity of ${item.dish_name}`}
-                      className="p-1.5 text-[#FFF4E0] hover:bg-[#FFD60A] hover:text-[#0A0A0A] cursor-pointer"
+                      className="p-1 rounded-full text-[#C9BFA9] hover:text-[#FFD13B] cursor-pointer"
                     >
                       <Plus className="w-3 h-3" />
                     </button>
@@ -393,45 +417,45 @@ export default function CartPanel({
         )}
       </div>
 
-      {/* Footer & End Credits Checkout */}
+      {/* Totals & Checkout */}
       {items.length > 0 && cart && (
-        <div className="p-4 border-t-2 border-[#2A3136] bg-[#0A0A0A] space-y-2.5 shrink-0">
+        <div className="p-4 border-t border-white/[0.08] bg-[#141210] space-y-3 shrink-0">
           <div>
-            <div className="flex justify-between font-mono-num text-[10px] font-bold uppercase mb-1">
-              <span className="text-[#D1C4AC]">Budget</span>
+            <div className="flex justify-between text-[11px] font-semibold mb-1">
+              <span className="text-[#C9BFA9]">Profile budget</span>
               <span
-                className={
+                className={`font-mono-num ${
                   cart.high_value_order
-                    ? "text-[#FF4D12]"
+                    ? "text-red-400"
                     : cart.exceeds_default_budget
-                    ? "text-[#FFD60A]"
-                    : "text-[#C8FF00]"
-                }
+                    ? "text-[#FF5722]"
+                    : "text-[#22D36B]"
+                }`}
               >
                 {formatINR(cart.total)} / {formatINR(cart.default_budget)}
               </span>
             </div>
-            <div className="h-2 w-full bg-[#1C2328] border border-[#2A3136]">
+            <div className="h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
               <div
-                className={`h-full transition-all duration-300 ${
+                className={`h-full rounded-full transition-all duration-300 ${
                   cart.high_value_order
-                    ? "bg-[#FF2D2D]"
+                    ? "bg-red-500"
                     : cart.exceeds_default_budget
-                    ? "bg-[#FF4D12]"
-                    : "bg-[#C8FF00]"
+                    ? "bg-[#FF5722]"
+                    : "bg-[#22D36B]"
                 }`}
                 style={{ width: `${budgetPct}%` }}
               />
             </div>
           </div>
 
-          <div className="flex items-center justify-between pt-1">
+          <div className="flex items-center justify-between pt-0.5">
             <div>
-              <div className="font-mono-num text-xl font-bold text-[#FFD60A]">
+              <div className="font-mono-num text-xl font-bold text-[#FFD13B]">
                 {formatINR(cart.total)}
               </div>
-              <div className="text-[11px] text-[#D1C4AC] flex items-center gap-1 max-w-[190px] truncate">
-                <MapPin className="w-3 h-3 text-[#C8FF00] shrink-0" />
+              <div className="text-[11px] text-[#C9BFA9] flex items-center gap-1 max-w-[185px] truncate">
+                <MapPin className="w-3 h-3 text-[#22D36B] shrink-0" />
                 {user.address}
               </div>
             </div>
@@ -441,49 +465,44 @@ export default function CartPanel({
                 type="button"
                 disabled={busy}
                 onClick={handlePreview}
-                className="px-4 py-2.5 bg-[#FFD60A] hover:bg-[#FF4D12] text-[#0A0A0A] font-display text-lg btn-hard cursor-pointer disabled:opacity-50"
+                className="px-5 py-2.5 rounded-2xl bg-[#FFD13B] hover:bg-[#FFE066] text-[#0D0C0B] font-bold text-sm btn-hard cursor-pointer disabled:opacity-50"
               >
-                {busy ? "Loading..." : "Roll credits"}
+                {busy ? "Loading..." : "Review →"}
               </button>
             ) : (
               <button
                 type="button"
                 onClick={() => setPreview(null)}
-                className="px-2.5 py-1 bg-[#1C2328] border border-[#2A3136] text-xs font-bold cursor-pointer"
+                className="px-3 py-1 rounded-full bg-white/[0.08] text-xs font-semibold text-[#C9BFA9] hover:text-white cursor-pointer"
               >
-                Back
+                Edit
               </button>
             )}
           </div>
 
-          {/* SCENE 8: END CREDITS CHECKOUT */}
           {preview && (
-            <div className="animate-credits-roll p-3.5 bg-[#072128] border-2 border-[#FFD60A] space-y-2 text-xs">
-              <div className="text-center border-b border-[#FFD60A]/40 pb-2">
-                <div className="font-mono-num text-[10px] uppercase tracking-[0.3em] text-[#FFD60A]">
-                  end credits
+            <div className="animate-credits-roll p-4 rounded-2xl bg-gradient-to-br from-[#231F19] to-[#16211B] border border-[#FFD13B]/40 space-y-2.5 text-xs shadow-lg">
+              <div className="text-center border-b border-white/10 pb-2">
+                <div className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#FFD13B]">
+                  Final cut
                 </div>
-                <div className="font-display text-xl text-[#FFF4E0]">ORDER SUMMARY</div>
+                <div className="font-display text-base text-[#FFF7EA]">Order Summary</div>
               </div>
               <div className="space-y-1 font-mono-num text-[11px]">
                 <div className="flex justify-between">
-                  <span className="text-[#D1C4AC]">Starring</span>
-                  <span>{cart.item_count} dish(es)</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-[#D1C4AC]">Subtotal</span>
+                  <span className="text-[#C9BFA9]">Subtotal</span>
                   <span>{formatINR(preview.subtotal)}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-[#D1C4AC]">Delivery</span>
+                  <span className="text-[#C9BFA9]">Delivery</span>
                   <span>{preview.delivery_fee === 0 ? "FREE" : formatINR(preview.delivery_fee)}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-[#D1C4AC]">Tax (5%)</span>
+                  <span className="text-[#C9BFA9]">GST (5%)</span>
                   <span>{formatINR(preview.tax)}</span>
                 </div>
-                <div className="flex justify-between text-[#FFD60A] font-bold pt-1 border-t border-[#2A3136]">
-                  <span>Runtime (ETA)</span>
+                <div className="flex justify-between text-[#FFD13B] font-bold pt-1 border-t border-white/10">
+                  <span>ETA</span>
                   <span className="inline-flex items-center gap-1">
                     <Clock className="w-3 h-3" /> {preview.eta_minutes}m
                   </span>
@@ -491,12 +510,12 @@ export default function CartPanel({
               </div>
 
               {preview.high_value_required && (
-                <label className="flex items-start gap-2 p-2 bg-[#2B0C0C] border border-[#FF4D12] text-[11px] text-[#FFF4E0] cursor-pointer">
+                <label className="flex items-start gap-2 p-2.5 rounded-xl bg-[#FF5722]/15 border border-[#FF5722]/40 text-[11px] text-[#FFE0D4] cursor-pointer">
                   <input
                     type="checkbox"
                     checked={highValueAck}
                     onChange={(e) => setHighValueAck(e.target.checked)}
-                    className="mt-0.5 accent-[#FFD60A]"
+                    className="mt-0.5 accent-[#FFD13B]"
                   />
                   <span>
                     Over ₹2,000 check: I confirm placing this {formatINR(preview.total)} order.
@@ -508,10 +527,10 @@ export default function CartPanel({
                 type="button"
                 disabled={busy || (preview.high_value_required && !highValueAck)}
                 onClick={handleConfirmOrder}
-                className="w-full py-2.5 bg-[#C8FF00] hover:bg-[#FFD60A] text-[#0A0A0A] font-display text-lg btn-hard flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                className="w-full py-3 rounded-xl bg-[#22D36B] hover:bg-[#3CE080] text-[#0D0C0B] font-bold text-sm flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 shadow-lg shadow-[#22D36B]/20 transition"
               >
                 {busy && <Loader2 className="w-4 h-4 animate-spin" />}
-                Final cut — {formatINR(preview.total)}
+                Place order · {formatINR(preview.total)}
               </button>
             </div>
           )}

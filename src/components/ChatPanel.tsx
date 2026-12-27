@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import {
-  CheckSquare,
+  CheckCircle2,
   ChevronDown,
   ChevronRight,
   CloudSun,
@@ -12,6 +12,7 @@ import {
   MicOff,
   Send,
   ShieldAlert,
+  Sparkles,
   Volume2,
   VolumeX,
 } from "lucide-react";
@@ -51,34 +52,34 @@ interface ChatPanelProps {
   externalPrompt?: { id: number; text: string } | null;
 }
 
-const STICKER_QUICK_REPLIES = [
-  { label: "make it two", prompt: "Make it two", bg: "bg-[#FFD60A] text-[#0A0A0A]" },
-  { label: "no peanuts", prompt: "Keep it strictly free of peanuts", bg: "bg-[#FFF4E0] text-[#0A0A0A]" },
-  { label: "kuch tasty dikhao", prompt: "Kuch tasty dikhao under my budget", bg: "bg-[#FF4D12] text-[#0A0A0A]" },
-  { label: "something milder", prompt: "Swap it for something less spicy", bg: "bg-[#C8FF00] text-[#0A0A0A]" },
+const QUICK_CHIPS = [
+  { label: "make it two", prompt: "Make it two" },
+  { label: "no peanuts", prompt: "Keep it strictly free of peanuts" },
+  { label: "kuch tasty dikhao", prompt: "Kuch tasty dikhao under my budget" },
+  { label: "something milder", prompt: "Swap it for something less spicy" },
 ];
 
 function humanToolLabel(toolName: string, blocked?: boolean, calling?: boolean): string {
-  if (blocked) return "Blocked an unsafe or unavailable item";
+  if (blocked) return "Skipped an unsafe or unavailable item";
   switch (toolName) {
     case "search_restaurants":
-      return calling ? "Scanning open kitchens in your city..." : "Checked open kitchens";
+      return calling ? "Finding open kitchens near you..." : "Checked open kitchens";
     case "get_menu":
-      return calling ? "Checking safe menu items..." : "Verified safe menu items";
+      return calling ? "Checking safe menu items..." : "Checked safe menu items";
     case "add_to_cart":
-      return calling ? "Snapping dish to bag..." : "Snapped dish to bag";
+      return calling ? "Adding to your bag..." : "Added to your bag";
     case "update_cart_item":
       return calling ? "Updating quantity..." : "Updated quantity";
     case "remove_from_cart":
-      return calling ? "Removing dish..." : "Removed dish";
+      return calling ? "Removing item..." : "Removed item";
     case "view_cart":
       return calling ? "Checking your bag..." : "Checked your bag";
     case "preview_order":
-      return calling ? "Rolling final cut summary..." : "Ready for final cut";
+      return calling ? "Preparing order preview..." : "Ready to confirm";
     case "place_order":
-      return calling ? "Locking in your order..." : "Order confirmed";
+      return calling ? "Placing your order..." : "Order confirmed!";
     case "track_order":
-      return calling ? "Pulling live reel..." : "Live reel updated";
+      return calling ? "Checking order status..." : "Status updated";
     case "cancel_order":
       return calling ? "Cancelling order..." : "Order cancelled";
     default:
@@ -93,43 +94,43 @@ function ActivityRow({ traces }: { traces: ChatMessageTrace[] }) {
   const anyBlocked = traces.some((t) => t.blocked);
 
   return (
-    <div className="border border-[#2A3136] bg-[#0A0A0A] text-[11px] max-w-[92%]">
+    <div className="rounded-2xl border border-white/10 bg-[#1B1916] text-[11px] max-w-[90%] overflow-hidden">
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        className="w-full px-3 py-1.5 flex items-center justify-between gap-3 text-left cursor-pointer hover:bg-[#12171A]"
+        className="w-full px-3.5 py-2 flex items-center justify-between gap-3 text-left cursor-pointer hover:bg-white/[0.04] transition"
       >
-        <span className="inline-flex items-center gap-2 font-mono-num text-[#FFF4E0] truncate">
+        <span className="inline-flex items-center gap-2 font-medium text-[#EFE6D5] truncate">
           {anyCalling ? (
             <span className="inline-flex items-end gap-[2px] h-3" aria-hidden="true">
-              <span className="w-[3px] h-3 bg-[#FFD60A] typing-bar-1" />
-              <span className="w-[3px] h-3 bg-[#FF4D12] typing-bar-2" />
-              <span className="w-[3px] h-3 bg-[#C8FF00] typing-bar-3" />
+              <span className="w-[3px] h-3 rounded-full bg-[#FFD13B] typing-bar-1" />
+              <span className="w-[3px] h-3 rounded-full bg-[#FF5722] typing-bar-2" />
+              <span className="w-[3px] h-3 rounded-full bg-[#22D36B] typing-bar-3" />
             </span>
           ) : anyBlocked ? (
-            <ShieldAlert className="w-3.5 h-3.5 text-[#FF4D12] shrink-0" />
+            <ShieldAlert className="w-3.5 h-3.5 text-[#FF5722] shrink-0" />
           ) : (
-            <CheckSquare className="w-3.5 h-3.5 text-[#C8FF00] shrink-0" />
+            <CheckCircle2 className="w-3.5 h-3.5 text-[#22D36B] shrink-0" />
           )}
           <span className="truncate">
             {humanToolLabel(latest.toolName, latest.blocked, latest.status === "calling")}
           </span>
         </span>
-        <span className="inline-flex items-center gap-1 shrink-0 font-mono-num text-[10px] text-[#D1C4AC]">
+        <span className="inline-flex items-center gap-1 shrink-0 font-mono-num text-[10px] text-[#B8AE9A]">
           {traces.length} {traces.length === 1 ? "step" : "steps"}
           {open ? <ChevronDown className="w-3 h-3" /> : <ChevronRight className="w-3 h-3" />}
         </span>
       </button>
 
       {open && (
-        <div className="px-3 pb-2.5 pt-2 border-t border-[#2A3136] space-y-2 max-h-48 overflow-auto bg-[#07090A]">
+        <div className="px-3.5 pb-2.5 pt-2 border-t border-white/[0.08] space-y-2 max-h-48 overflow-auto bg-[#12100E]">
           {traces.map((t, i) => (
-            <div key={i} className="font-mono-num text-[10px] text-[#D1C4AC] space-y-0.5">
-              <div className="flex items-center justify-between font-bold text-[#FFD60A]">
+            <div key={i} className="font-mono-num text-[10px] text-[#C9BFA9] space-y-0.5">
+              <div className="flex items-center justify-between font-bold text-[#FFD13B]">
                 <span>{t.toolName}</span>
                 <span>{t.durationMs !== undefined ? `${t.durationMs}ms` : "..."}</span>
               </div>
-              <pre className="whitespace-pre-wrap break-all opacity-80">
+              <pre className="whitespace-pre-wrap break-all opacity-75">
                 {JSON.stringify(t.args)}
               </pre>
             </div>
@@ -167,7 +168,7 @@ export default function ChatPanel({
         {
           id: `ord-${externalOrderToShow.id}`,
           role: "assistant",
-          content: `Order **${externalOrderToShow.id}** locked in. Live reel rolling below:`,
+          content: `Order **${externalOrderToShow.id}** is confirmed! Follow it live below:`,
           order: externalOrderToShow,
         },
       ];
@@ -175,10 +176,7 @@ export default function ChatPanel({
   }, [externalOrderToShow]);
 
   useEffect(() => {
-    scrollRef.current?.scrollTo({
-      top: scrollRef.current.scrollHeight,
-      behavior: "smooth",
-    });
+    scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
   }, [messages, streaming]);
 
   useEffect(() => {
@@ -198,7 +196,7 @@ export default function ChatPanel({
       utter.rate = 1.03;
       window.speechSynthesis.speak(utter);
     } catch {
-      // ignore TTS errors
+      // ignore
     }
   }
 
@@ -241,9 +239,7 @@ export default function ChatPanel({
     rec.interimResults = false;
     rec.onresult = (ev) => {
       const transcript = ev.results[0]?.[0]?.transcript;
-      if (transcript) {
-        setInput((prev) => (prev ? `${prev} ${transcript}` : transcript));
-      }
+      if (transcript) setInput((prev) => (prev ? `${prev} ${transcript}` : transcript));
     };
     rec.onerror = () => setListening(false);
     rec.onend = () => setListening(false);
@@ -259,16 +255,8 @@ export default function ChatPanel({
 
     const userMsg: UIMessage = { id: `u-${Date.now()}`, role: "user", content: text };
     const assistantId = `a-${Date.now() + 1}`;
-    const assistantMsg: UIMessage = {
-      id: assistantId,
-      role: "assistant",
-      content: "",
-      traces: [],
-    };
-    const history = [...messages, userMsg].map((m) => ({
-      role: m.role,
-      content: m.content,
-    }));
+    const assistantMsg: UIMessage = { id: assistantId, role: "assistant", content: "", traces: [] };
+    const history = [...messages, userMsg].map((m) => ({ role: m.role, content: m.content }));
 
     setMessages((prev) => [...prev, userMsg, assistantMsg]);
     setStreaming(true);
@@ -309,9 +297,7 @@ export default function ChatPanel({
           if (evt.type === "text-delta" && typeof evt.delta === "string") {
             finalContent += evt.delta;
             setMessages((prev) =>
-              prev.map((m) =>
-                m.id === assistantId ? { ...m, content: finalContent } : m
-              )
+              prev.map((m) => (m.id === assistantId ? { ...m, content: finalContent } : m))
             );
           } else if (evt.type === "tool" && evt.trace) {
             const incoming = evt.trace as ChatMessageTrace;
@@ -319,19 +305,13 @@ export default function ChatPanel({
               prev.map((m) => {
                 if (m.id !== assistantId) return m;
                 const traces = [...(m.traces ?? [])];
-                if (incoming.status === "calling") {
-                  traces.push(incoming);
-                } else {
+                if (incoming.status === "calling") traces.push(incoming);
+                else {
                   const idx = [...traces]
                     .reverse()
-                    .findIndex(
-                      (t) => t.toolName === incoming.toolName && t.status === "calling"
-                    );
-                  if (idx !== -1) {
-                    traces[traces.length - 1 - idx] = incoming;
-                  } else {
-                    traces.push(incoming);
-                  }
+                    .findIndex((t) => t.toolName === incoming.toolName && t.status === "calling");
+                  if (idx !== -1) traces[traces.length - 1 - idx] = incoming;
+                  else traces.push(incoming);
                 }
                 return { ...m, traces };
               })
@@ -345,7 +325,7 @@ export default function ChatPanel({
               prev.map((m) => (m.id === assistantId ? { ...m, order: ord } : m))
             );
           } else if (evt.type === "error") {
-            const errText = String(evt.message ?? "scene not found. try a different craving.");
+            const errText = String(evt.message ?? "Could not complete that request.");
             finalContent = errText;
             setMessages((prev) =>
               prev.map((m) =>
@@ -362,7 +342,7 @@ export default function ChatPanel({
       setMessages((prev) =>
         prev.map((m) =>
           m.id === assistantId
-            ? { ...m, content: `scene not found. try a different craving. (${msg})`, error: true }
+            ? { ...m, content: `Oops, hit a quick snag: ${msg}`, error: true }
             : m
         )
       );
@@ -371,19 +351,26 @@ export default function ChatPanel({
     }
   }
 
+  // Pick two DISTINCT safe dish photos for the MOOD headline
+  const moodFirst = safeDishes[0];
+  const moodSecond =
+    safeDishes.find(
+      (d) =>
+        moodFirst &&
+        getDishImage(d.name, d.cuisine) !== getDishImage(moodFirst.name, moodFirst.cuisine)
+    ) ?? safeDishes[1];
+
   return (
-    <div className="h-full flex flex-col bg-[#12171A] border-2 border-[#2A3136] shadow-hard overflow-hidden">
-      {/* Sharp Header Bar */}
-      <div className="px-4 py-3 border-b-2 border-[#2A3136] bg-[#0A0A0A] flex items-center justify-between gap-2 shrink-0">
+    <div className="h-full flex flex-col rounded-3xl bg-[#171513]/95 border border-white/[0.09] shadow-2xl overflow-hidden">
+      {/* Sleek header */}
+      <div className="px-5 py-3.5 border-b border-white/[0.08] bg-[#141210] flex items-center justify-between gap-3 shrink-0">
         <div className="flex items-center gap-3 min-w-0">
-          <span className="font-mono-num text-[10px] font-bold uppercase px-2 py-1 bg-[#FF4D12] text-[#0A0A0A] shrink-0">
-            live
-          </span>
+          <div className="w-9 h-9 rounded-2xl bg-gradient-to-br from-[#FFD13B] to-[#FF5722] text-[#0D0C0B] flex items-center justify-center shrink-0">
+            <Sparkles className="w-4 h-4" />
+          </div>
           <div className="min-w-0">
-            <h2 className="font-display text-xl text-[#FFF4E0] leading-none">
-              DIRECTOR&apos;S LINE
-            </h2>
-            <p className="text-[11px] text-[#D1C4AC] truncate">
+            <h2 className="font-display text-base text-[#FFF7EA] leading-none">Genie</h2>
+            <p className="text-xs text-[#C9BFA9] truncate mt-0.5 capitalize">
               {user.city} · {user.diet}
               {user.allergens.length > 0 ? ` · no ${user.allergens.join(", ")}` : ""} · max ₹{user.default_budget}
             </p>
@@ -392,8 +379,8 @@ export default function ChatPanel({
 
         <div className="flex items-center gap-2 shrink-0">
           {suggestions && (
-            <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 bg-[#12171A] border border-[#2A3136] font-mono-num text-[11px] font-bold text-[#FFD60A]">
-              <CloudSun className="w-3.5 h-3.5 text-[#C8FF00]" />
+            <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/[0.06] border border-white/10 text-xs font-semibold text-[#FFD13B]">
+              <CloudSun className="w-3.5 h-3.5 text-[#22D36B]" />
               {suggestions.weather.temperature_c}°C · {suggestions.meal_slot}
             </span>
           )}
@@ -401,10 +388,10 @@ export default function ChatPanel({
             type="button"
             onClick={() => setAutoSpeak((v) => !v)}
             aria-label={autoSpeak ? "Turn voice replies off" : "Turn voice replies on"}
-            className={`p-2 border-2 transition cursor-pointer ${
+            className={`p-2 rounded-full border transition cursor-pointer ${
               autoSpeak
-                ? "bg-[#FFD60A] text-[#0A0A0A] border-[#0A0A0A]"
-                : "bg-[#12171A] text-[#FFF4E0] border-[#2A3136] hover:border-[#FFD60A]"
+                ? "bg-[#FFD13B] text-[#0D0C0B] border-[#FFD13B]"
+                : "bg-white/[0.06] text-[#C9BFA9] border-white/10 hover:text-[#FFF7EA]"
             }`}
           >
             {autoSpeak ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
@@ -412,39 +399,50 @@ export default function ChatPanel({
         </div>
       </div>
 
-      {/* Scrollable Stage */}
+      {/* Stage */}
       <div
         ref={scrollRef}
         aria-live="polite"
-        className="flex-1 min-h-0 overflow-y-auto px-4 sm:px-5 py-4 space-y-4"
+        className="flex-1 min-h-0 overflow-y-auto px-4 sm:px-6 py-5 space-y-5"
       >
         {messages.length === 0 ? (
-          <div className="max-w-4xl mx-auto space-y-5">
-            {/* Chapter Hero Banner (burger sits cleanly inside — NEVER overlaps chat input!) */}
-            <div className="bg-[#072128] border-2 border-[#FFD60A] shadow-hard p-5 grid sm:grid-cols-12 gap-4 items-center">
+          <div className="max-w-4xl mx-auto space-y-6">
+            {/* Warm Atmospheric Hero Card */}
+            <div className="relative rounded-3xl overflow-hidden bg-gradient-to-br from-[#251A12] via-[#1B1612] to-[#11201A] border border-white/10 p-6 sm:p-7 grid sm:grid-cols-12 gap-5 items-center shadow-xl">
               <div className="sm:col-span-7 space-y-3">
-                <span className="font-mono-num text-[10px] font-bold uppercase px-2 py-0.5 bg-[#FFD60A] text-[#0A0A0A] inline-block">
-                  CH.01 — {suggestions?.meal_slot ?? "NOW SHOWING"}
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FF5722]/20 border border-[#FF5722]/40 text-xs font-bold text-[#FF997A]">
+                  <Flame className="w-3.5 h-3.5 text-[#FF5722]" />
+                  {suggestions?.greeting ?? `Hey ${user.name.split(" ")[0]}!`}
                 </span>
+
                 <MoodHeadline
                   onPickPlate={(p) => void sendMessage(p)}
-                  leftImage={safeDishes[0] ? getDishImage(safeDishes[0].name, safeDishes[0].cuisine) : "/images/south-indian.jpg"}
-                  rightImage={safeDishes[1] ? getDishImage(safeDishes[1].name, safeDishes[1].cuisine) : "/images/healthy.jpg"}
-                  leftAlt={safeDishes[0]?.name ?? "Safe pick"}
-                  rightAlt={safeDishes[1]?.name ?? "Fresh pick"}
+                  leftImage={
+                    moodFirst
+                      ? getDishImage(moodFirst.name, moodFirst.cuisine)
+                      : "/images/north-indian.jpg"
+                  }
+                  rightImage={
+                    moodSecond
+                      ? getDishImage(moodSecond.name, moodSecond.cuisine)
+                      : "/images/south-indian.jpg"
+                  }
+                  leftAlt={moodFirst?.name ?? "Signature dish"}
+                  rightAlt={moodSecond?.name ?? "Popular dish"}
                   leftPrompt={
-                    safeDishes[0]
-                      ? `Order ${safeDishes[0].name} from ${safeDishes[0].restaurant_name}`
+                    moodFirst
+                      ? `Order ${moodFirst.name} from ${moodFirst.restaurant_name}`
                       : "Suggest a safe dish under my budget"
                   }
                   rightPrompt={
-                    safeDishes[1]
-                      ? `Order ${safeDishes[1].name} from ${safeDishes[1].restaurant_name}`
+                    moodSecond
+                      ? `Order ${moodSecond.name} from ${moodSecond.restaurant_name}`
                       : "Show a fast-arriving safe meal under my budget"
                   }
                 />
-                <p className="text-xs text-[#D1C4AC] leading-relaxed">
-                  {suggestions?.mood_hint ?? `Only ${user.diet}-safe kitchens in ${user.city}.`}
+
+                <p className="text-xs sm:text-sm text-[#C9BFA9] leading-relaxed">
+                  {suggestions?.mood_hint ?? `Safe ${user.diet} picks in ${user.city} ready to order.`}
                 </p>
               </div>
               <div className="sm:col-span-5 flex justify-center">
@@ -452,18 +450,18 @@ export default function ChatPanel({
               </div>
             </div>
 
-            {/* Real City + Diet Filtered Poster Grid (zero hardcoded non-veg traps!) */}
-            {safeDishes.length > 0 ? (
+            {/* Mouth-watering rounded dish cards */}
+            {safeDishes.length > 0 && (
               <div>
-                <div className="flex items-center justify-between mb-2 border-b border-[#2A3136] pb-1.5">
-                  <span className="font-mono-num text-xs font-bold uppercase text-[#FFD60A]">
-                    Safe in {user.city} · under ₹{user.default_budget}
+                <div className="flex items-center justify-between mb-3">
+                  <span className="text-xs font-bold uppercase tracking-wider text-[#FFD13B]">
+                    Curated for you in {user.city}
                   </span>
-                  <span className="font-mono-num text-[10px] font-bold uppercase text-[#C8FF00]">
-                    {user.diet} verified
+                  <span className="text-xs font-semibold text-[#22D36B] capitalize">
+                    {user.diet}-safe · under ₹{user.default_budget}
                   </span>
                 </div>
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3.5">
                   {safeDishes.slice(0, 6).map((dish) => (
                     <button
                       key={dish.id}
@@ -471,29 +469,30 @@ export default function ChatPanel({
                       onClick={() =>
                         void sendMessage(`Order ${dish.name} from ${dish.restaurant_name}`)
                       }
-                      className="group bg-[#0A0A0A] border-2 border-[#2A3136] hover:border-[#FFD60A] shadow-hard cut-corner overflow-hidden text-left cursor-pointer transition hover:-translate-y-0.5 flex flex-col"
+                      className="group rounded-2xl bg-[#1E1B18] border border-white/10 hover:border-[#FFD13B]/60 overflow-hidden text-left cursor-pointer transition-all duration-300 hover:-translate-y-1 shadow-lg flex flex-col"
                     >
-                      <div className="relative h-28 w-full overflow-hidden">
+                      <div className="relative h-32 w-full overflow-hidden">
                         <img
                           src={getDishImage(dish.name, dish.cuisine)}
                           alt={dish.name}
                           loading="lazy"
-                          className="w-full h-full object-cover group-hover:poster-loop-active"
+                          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
                         />
-                        <span className="absolute top-0 left-0 px-2 py-0.5 bg-[#0A0A0A] text-[#FFF4E0] border-r border-b border-[#FFD60A] font-mono-num text-[10px] font-bold uppercase">
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
+                        <span className="absolute top-2 left-2 px-2.5 py-0.5 rounded-full bg-black/80 text-[#FFF7EA] text-[10px] font-bold">
                           {dish.cuisine}
                         </span>
-                        <span className="ticket-notch absolute bottom-1.5 right-1.5 px-2.5 py-0.5 bg-[#FFD60A] text-[#0A0A0A] font-mono-num text-[11px] font-bold">
+                        <span className="absolute bottom-2 right-2 px-2.5 py-0.5 rounded-full bg-[#FFD13B] text-[#0D0C0B] font-mono-num text-[11px] font-bold shadow">
                           {formatINR(dish.price)}
                         </span>
                       </div>
-                      <div className="p-2.5 flex-1 flex flex-col justify-between">
-                        <div className="font-display text-base leading-tight text-[#FFF4E0] line-clamp-2">
+                      <div className="p-3 flex-1 flex flex-col justify-between">
+                        <div className="text-sm font-bold leading-snug text-[#FFF7EA] line-clamp-2">
                           {dish.name}
                         </div>
-                        <div className="flex items-center justify-between text-[10px] font-mono-num mt-1.5">
-                          <span className="text-[#D1C4AC] truncate">{dish.restaurant_name}</span>
-                          <span className="text-[#C8FF00] font-bold shrink-0 ml-1">
+                        <div className="flex items-center justify-between text-[11px] mt-1.5 text-[#C9BFA9]">
+                          <span className="truncate">{dish.restaurant_name}</span>
+                          <span className="font-mono-num text-[#22D36B] font-semibold shrink-0 ml-1">
                             {dish.eta_minutes}m
                           </span>
                         </div>
@@ -502,21 +501,12 @@ export default function ChatPanel({
                   ))}
                 </div>
               </div>
-            ) : (
-              <div className="p-6 bg-[#0A0A0A] border-2 border-[#FF4D12] shadow-hard-orange text-center">
-                <p className="font-display text-xl text-[#FFD60A]">
-                  scene not found. try a different craving.
-                </p>
-                <p className="text-xs text-[#D1C4AC] mt-1">
-                  Try increasing your budget in Profile or asking Genie for the closest safe option in {user.city}.
-                </p>
-              </div>
             )}
 
-            {suggestions && suggestions.usuals.usuals.length > 0 && (
-              <div className="p-3.5 bg-[#0A0A0A] border-2 border-[#2A3136]">
-                <div className="font-mono-num text-[11px] font-bold uppercase text-[#C8FF00] flex items-center gap-1.5 mb-2">
-                  <History className="w-3.5 h-3.5" /> Your usuals
+            {suggestions && suggestions.usuals.usuals.filter((u) => u.safe_for_user).length > 0 && (
+              <div className="p-4 rounded-2xl bg-[#1E1B18] border border-white/10">
+                <div className="text-xs font-bold uppercase tracking-wider text-[#22D36B] flex items-center gap-1.5 mb-2.5">
+                  <History className="w-3.5 h-3.5" /> Order your usual again
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {suggestions.usuals.usuals
@@ -529,7 +519,7 @@ export default function ChatPanel({
                         onClick={() =>
                           void sendMessage(`Order my usual ${u.dish_name} from ${u.restaurant_name}`)
                         }
-                        className="px-3 py-1.5 bg-[#12171A] hover:bg-[#FFD60A] text-[#FFF4E0] hover:text-[#0A0A0A] border-2 border-[#2A3136] text-xs font-bold cursor-pointer"
+                        className="px-3.5 py-1.5 rounded-full bg-white/[0.06] hover:bg-[#FFD13B] text-[#FFF7EA] hover:text-[#0D0C0B] border border-white/10 text-xs font-semibold cursor-pointer transition"
                       >
                         {u.dish_name} · {formatINR(u.price)}
                       </button>
@@ -542,31 +532,29 @@ export default function ChatPanel({
           messages.map((m) => (
             <div
               key={m.id}
-              className={`flex flex-col ${m.role === "user" ? "items-end" : "items-start"} gap-1.5`}
+              className={`flex flex-col ${m.role === "user" ? "items-end" : "items-start"} gap-2`}
             >
               {m.traces && m.traces.length > 0 && <ActivityRow traces={m.traces} />}
 
               {m.role === "user" ? (
-                <div className="max-w-[85%] px-4 py-2.5 bg-[#FFD60A] text-[#0A0A0A] border-2 border-[#0A0A0A] shadow-hard text-sm font-bold">
+                <div className="max-w-[85%] px-4 py-2.5 rounded-2xl rounded-br-md bg-[#FFD13B] text-[#0D0C0B] text-sm font-semibold shadow-md">
                   {m.content}
                 </div>
               ) : (
-                /* Scene 5: Lower-third subtitle bar with rendered Markdown! */
                 <div
-                  className={`max-w-[92%] px-4 py-3 border-l-4 shadow-hard text-sm ${
+                  className={`max-w-[90%] px-4 py-3 rounded-2xl rounded-bl-md border text-sm shadow-md ${
                     m.error
-                      ? "bg-[#2B0C0C] border-[#FF2D2D] text-[#FFD6D6] animate-camera-shake"
-                      : "bg-[#0A0A0A] border-[#FF4D12] text-[#FFF4E0]"
+                      ? "bg-[#2C1614] border-[#FF5722]/40 text-[#FFD6CC]"
+                      : "bg-[#211E1B] border-white/10 text-[#FFF7EA]"
                   }`}
                 >
                   {m.content ? (
                     <RichText text={m.content} />
                   ) : (
-                    /* Three animated typing bars */
                     <div className="flex items-end gap-1.5 h-5 py-0.5" aria-label="Genie is typing">
-                      <span className="w-1.5 h-4 bg-[#FFD60A] typing-bar-1" />
-                      <span className="w-1.5 h-4 bg-[#FF4D12] typing-bar-2" />
-                      <span className="w-1.5 h-4 bg-[#C8FF00] typing-bar-3" />
+                      <span className="w-1.5 h-4 rounded-full bg-[#FFD13B] typing-bar-1" />
+                      <span className="w-1.5 h-4 rounded-full bg-[#FF5722] typing-bar-2" />
+                      <span className="w-1.5 h-4 rounded-full bg-[#22D36B] typing-bar-3" />
                     </div>
                   )}
                 </div>
@@ -582,38 +570,38 @@ export default function ChatPanel({
         )}
       </div>
 
-      {/* Rectangular Sticker Quick Replies */}
-      <div className="px-3.5 py-2 border-t border-[#2A3136] bg-[#07090A] flex items-center gap-2 overflow-x-auto shrink-0">
-        {STICKER_QUICK_REPLIES.map((s) => (
+      {/* Sleek Rounded Quick Reply Chips */}
+      <div className="px-4 py-2.5 border-t border-white/[0.06] bg-[#141210] flex items-center gap-2 overflow-x-auto shrink-0">
+        {QUICK_CHIPS.map((c) => (
           <button
-            key={s.label}
+            key={c.label}
             type="button"
             disabled={streaming}
-            onClick={() => void sendMessage(s.prompt)}
-            className={`px-2.5 py-1 text-[11px] font-bold lowercase border-2 border-[#0A0A0A] shadow-hard whitespace-nowrap cursor-pointer transition hover:-translate-y-0.5 disabled:opacity-50 ${s.bg}`}
+            onClick={() => void sendMessage(c.prompt)}
+            className="px-3.5 py-1.5 rounded-full bg-white/[0.06] hover:bg-[#FFD13B] text-[#EFE6D5] hover:text-[#0D0C0B] border border-white/10 text-xs font-semibold whitespace-nowrap cursor-pointer transition disabled:opacity-50"
           >
-            {s.label}
+            {c.label}
           </button>
         ))}
       </div>
 
-      {/* Sharp Input Composer (never overlapped by any floating widget!) */}
+      {/* Rounded Input Composer */}
       <form
         onSubmit={(e) => {
           e.preventDefault();
           void sendMessage();
         }}
-        className="p-3 border-t-2 border-[#2A3136] bg-[#0A0A0A] shrink-0"
+        className="p-3.5 border-t border-white/[0.08] bg-[#12100E] shrink-0"
       >
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 rounded-2xl bg-[#1E1B18] border border-white/10 px-2.5 py-2 focus-within:border-[#FFD13B]/60 focus-within:ring-2 focus-within:ring-[#FFD13B]/20 transition">
           <button
             type="button"
             onClick={toggleVoiceInput}
             aria-label={listening ? "Stop voice input" : "Start voice input"}
-            className={`p-2.5 border-2 transition cursor-pointer shrink-0 ${
+            className={`p-2 rounded-xl transition cursor-pointer shrink-0 ${
               listening
-                ? "bg-[#FFD60A] text-[#0A0A0A] border-[#0A0A0A]"
-                : "bg-[#12171A] text-[#FFF4E0] border-[#2A3136] hover:border-[#FFD60A]"
+                ? "bg-[#FFD13B] text-[#0D0C0B]"
+                : "text-[#C9BFA9] hover:bg-white/[0.08] hover:text-[#FFF7EA]"
             }`}
           >
             {listening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
@@ -626,16 +614,16 @@ export default function ChatPanel({
             placeholder={
               listening
                 ? "Listening... speak your craving"
-                : `Order in ${user.city} ("spicy veg under ₹300", "make it two", "kuch tasty dikhao")`
+                : `Ask Genie in ${user.city} ("spicy veg under ₹300", "make it two", "kuch tasty dikhao")`
             }
-            className="flex-1 px-3.5 py-2.5 bg-[#12171A] border-2 border-[#2A3136] focus:border-[#FFD60A] text-sm text-[#FFF4E0] placeholder:text-[#7D888F]"
+            className="flex-1 bg-transparent text-sm text-[#FFF7EA] focus:outline-none placeholder:text-[#8E8574]"
           />
 
           <button
             type="submit"
             disabled={!input.trim() || streaming}
             aria-label="Send message"
-            className="px-4 py-2.5 bg-[#FF4D12] hover:bg-[#FFD60A] text-[#0A0A0A] font-bold text-xs btn-hard inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-40 shrink-0"
+            className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#FFD13B] to-[#FF7B29] text-[#0D0C0B] font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-40 shrink-0 shadow-md transition hover:brightness-105"
           >
             <Send className="w-4 h-4" />
             <span className="hidden sm:inline">Send</span>

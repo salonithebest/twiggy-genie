@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckSquare, ShoppingBag, X } from "lucide-react";
+import { Check, ShoppingBag, X } from "lucide-react";
 import { getDishImage } from "@/lib/food-images";
 import { formatINR } from "@/lib/utils";
 
@@ -20,9 +20,6 @@ interface CartToastProps {
   onViewCart: () => void;
 }
 
-/**
- * Sharp rectangular "snapped into bag" toast (zero circles, zero ovals, hard offset shadow).
- */
 export default function CartToast({ toast, onDismiss, onViewCart }: CartToastProps) {
   if (!toast) return null;
 
@@ -37,36 +34,40 @@ export default function CartToast({ toast, onDismiss, onViewCart }: CartToastPro
       className="fixed top-20 left-1/2 -translate-x-1/2 z-50 w-[min(92vw,440px)] animate-camera-shake"
     >
       <div
-        className={`overflow-hidden border-2 shadow-hard ${
+        className={`rounded-2xl overflow-hidden border backdrop-blur-xl shadow-2xl ${
           isBlocked
-            ? "bg-[#2B0C0C] border-[#FF2D2D] text-[#FFF4E0]"
-            : "bg-[#0A0A0A] border-[#FFD60A] text-[#FFF4E0]"
+            ? "bg-[#2C1412]/95 border-[#FF5722]/60 text-[#FFF7EA]"
+            : "bg-[#1A1714]/95 border-[#FFD13B]/50 text-[#FFF7EA]"
         }`}
       >
-        <div className="p-3 flex items-center gap-3">
-          <img
-            src={getDishImage(toast.dishName)}
-            alt={toast.dishName}
-            className="w-12 h-12 object-cover shrink-0 border-2 border-[#FFD60A]"
-          />
-
-          <div className="flex-1 min-w-0">
+        <div className="p-3.5 flex items-center gap-3">
+          <div className="relative shrink-0">
+            <img
+              src={getDishImage(toast.dishName)}
+              alt={toast.dishName}
+              className="w-12 h-12 rounded-xl object-cover ring-2 ring-[#FFD13B]/60"
+            />
             <span
-              className={`inline-flex items-center gap-1 font-mono-num text-[10px] font-bold uppercase px-1.5 py-0.5 ${
+              className={`absolute -bottom-1 -right-1 w-5 h-5 rounded-full flex items-center justify-center border-2 border-[#1A1714] ${
                 isBlocked
-                  ? "bg-[#FF2D2D] text-[#0A0A0A]"
+                  ? "bg-red-500 text-white"
                   : isRemoved
-                  ? "bg-[#FF4D12] text-[#0A0A0A]"
-                  : "bg-[#C8FF00] text-[#0A0A0A]"
+                  ? "bg-[#FF5722] text-white"
+                  : "bg-[#22D36B] text-[#0D0C0B]"
               }`}
             >
-              {isBlocked ? <X className="w-3 h-3" /> : <CheckSquare className="w-3 h-3" />}
-              {isBlocked ? "blocked" : isRemoved ? "removed" : "in the bag"}
+              {isBlocked ? <X className="w-3 h-3" /> : <Check className="w-3 h-3 stroke-[3]" />}
             </span>
-            <div className="font-display text-base leading-tight line-clamp-2 mt-1">
+          </div>
+
+          <div className="flex-1 min-w-0">
+            <div className="text-[10px] font-bold uppercase tracking-wider text-[#FFD13B]">
+              {isBlocked ? "Safety blocked" : isRemoved ? "Removed" : "Added to bag"}
+            </div>
+            <div className="text-sm font-bold leading-snug line-clamp-2 mt-0.5">
               {toast.dishName}
             </div>
-            <div className="font-mono-num text-[11px] text-[#D1C4AC]">
+            <div className="font-mono-num text-[11px] text-[#C9BFA9]">
               {toast.message
                 ? toast.message
                 : `${toast.itemCount} item${toast.itemCount === 1 ? "" : "s"} · ${formatINR(toast.total)}`}
@@ -78,7 +79,7 @@ export default function CartToast({ toast, onDismiss, onViewCart }: CartToastPro
               type="button"
               onClick={onDismiss}
               aria-label="Close notification"
-              className="p-1 bg-[#12171A] border border-[#2A3136] text-[#FFF4E0] hover:bg-[#FFD60A] hover:text-[#0A0A0A] cursor-pointer"
+              className="p-1 rounded-full text-[#9D9380] hover:text-white hover:bg-white/10 cursor-pointer"
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -89,9 +90,9 @@ export default function CartToast({ toast, onDismiss, onViewCart }: CartToastPro
                   onViewCart();
                   onDismiss();
                 }}
-                className="px-2.5 py-1 bg-[#FFD60A] text-[#0A0A0A] font-mono-num text-[10px] font-bold uppercase inline-flex items-center gap-1 cursor-pointer border border-[#0A0A0A]"
+                className="px-3 py-1 rounded-full bg-[#FFD13B] text-[#0D0C0B] text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
               >
-                <ShoppingBag className="w-3 h-3" /> Open
+                <ShoppingBag className="w-3 h-3" /> View
               </button>
             )}
           </div>
