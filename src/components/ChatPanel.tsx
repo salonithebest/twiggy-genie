@@ -4,12 +4,14 @@ import { useEffect, useRef, useState } from "react";
 import {
   CheckCircle2,
   ChevronDown,
+  ChevronLeft,
   ChevronRight,
   CloudSun,
   Flame,
   History,
   Mic,
   MicOff,
+  Plus,
   Send,
   ShieldAlert,
   Sparkles,
@@ -48,6 +50,7 @@ interface ChatPanelProps {
   }[];
   onCartUpdated: (cart: CartSummary) => void;
   onOrderPlaced: (order: OrderRecord) => void;
+  onQuickAdd?: (dishId: string, dishName: string) => Promise<void>;
   externalOrderToShow?: OrderRecord | null;
   externalPrompt?: { id: number; text: string } | null;
 }
@@ -153,17 +156,43 @@ export default function ChatPanel({
   safeDishes,
   onCartUpdated,
   onOrderPlaced,
+  onQuickAdd,
   externalOrderToShow,
   externalPrompt,
 }: ChatPanelProps) {
   const [messages, setMessages] = useState<UIMessage[]>([]);
   const [input, setInput] = useState("");
   const [streaming, setStreaming] = useState(false);
+  const [statusText, setStatusText] = useState<string>("Checking open kitchens...");
+  const [elapsedSec, setElapsedSec] = useState<number>(0);
+  const [slideIdx, setSlideIdx] = useState(0);
   const [listening, setListening] = useState(false);
   const [autoSpeak, setAutoSpeak] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
   const lastExternalPromptId = useRef<number | null>(null);
   const recognitionRef = useRef<{ stop: () => void } | null>(null);
+
+  // Live elapsed timer while Genie is working so chat never feels frozen
+  useEffect(() => {
+    if (!streaming) {
+      setElapsedSec(0);
+      return;
+    }
+    const started = Date.now();
+    const id = setInterval(() => {
+      setElapsedSec(Math.round((Date.now() - started) / 100) / 10);
+    }, 100);
+    return () => clearInterval(id);
+  }, [streaming]);
+
+  // Calm one-by-one dish slideshow strip (auto-changes every 4.5s)
+  useEffect(() => {
+    if (safeDishes.length <= 1 || messages.length > 0) return;
+    const id = setInterval(() => {
+      setSlideIdx((i) => (i + 1) % Math.min(safeDishes.length, 8));
+    }, 4500);
+    return () => clearInterval(id);
+  }, [safeDishes.length, messages.length]);
 
   useEffect(() => {
     if (!externalOrderToShow) return;
@@ -300,13 +329,18 @@ export default function ChatPanel({
             continue;
           }
 
-          if (evt.type === "text-delta" && typeof evt.delta === "string") {
+          if (evt.type === "status" && typeof evt.text === "string") {
+            setStatusText(evt.text);
+          } else if (evt.type === "text-delta" && typeof evt.delta === "string") {
             finalContent += evt.delta;
             setMessages((prev) =>
               prev.map((m) => (m.id === assistantId ? { ...m, content: finalContent } : m))
             );
           } else if (evt.type === "tool" && evt.trace) {
             const incoming = evt.trace as ChatMessageTrace;
+            setStatusText(
+              humanToolLabel(incoming.toolName, incoming.blocked, incoming.status === "calling")
+            );
             setMessages((prev) =>
               prev.map((m) => {
                 if (m.id !== assistantId) return m;
@@ -487,53 +521,89 @@ export default function ChatPanel({
               </div>
             </div>
 
-            {/* Mobile-only mini dish strip since the full slideshow column is hidden below lg */}
-            {safeDishes.length > 0 && (
-              <div className="lg:hidden">
-                <div className="flex items-center justify-between mb-2.5">
-                  <span className="font-display text-base text-[#11110F]">
-                    Safe picks in {user.city}
-                  </span>
-                  <span className="px-2 py-0.5 rounded-full bg-[#5AC52F] border-2 border-[#11110F] text-[10px] font-extrabold capitalize">
-                    {user.diet}
-                  </span>
-                </div>
-                <div className="grid grid-cols-2 gap-3">
-                  {safeDishes.slice(0, 4).map((dish) => (
-                    <button
-                      key={dish.id}
-                      type="button"
-                      onClick={() =>
-                        void sendMessage(`Order ${dish.name} from ${dish.restaurant_name}`)
-                      }
-                      className="rounded-2xl bg-[#FFFFFF] comic-border comic-shadow-sm overflow-hidden text-left cursor-pointer"
-                    >
-                      <div className="relative h-28 w-full overflow-hidden border-b-2 border-[#11110F]">
-                        <img
-                          src={getDishImage(dish.name, dish.cuisine)}
-                          alt={dish.name}
-                          loading="lazy"
-                          className="w-full h-full object-cover"
-                        />
-                        <span className="absolute bottom-1.5 right-1.5 px-2 py-0.5 rounded-full bg-[#FFC521] border-2 border-[#11110F] font-mono-num text-[10px] font-extrabold">
-                          {formatINR(dish.price)}
-                        </span>
-                      </div>
-                      <div className="p-2.5">
-                        <div className="flex items-start gap-1">
-                          <span className="mt-1 shrink-0">
-                            <FssaiDot vegType={dish.veg_type} />
-                          </span>
-                          <span className="text-xs font-extrabold line-clamp-2 leading-snug text-[#11110F]">
-                            {dish.name}
-                          </span>
+            {/* Compact, clean one-by-one Featured Dish Slideshow Strip */}
+            {safeDishes.length > 0 && (() => {
+              const slides = safeDishes.slice(0, 8);
+              const dish = slides[slideIdx % slides.length];
+              return (
+                <div className="rounded-3xl bg-[#FFFFFF] comic-border comic-shadow-sm p-3 sm:p-4 flex items-center gap-3.5 sm:gap-4">
+                  <div className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-2xl overflow-hidden border-2 border-[#11110F] shrink-0">
+                    <img
+                      src={getDishImage(dish.name, dish.cuisine)}
+                      alt={dish.name}
+                      className="w-full h-full object-cover"
+                    />
+                    <span className="absolute bottom-1.5 right-1.5 px-2 py-0.5 rounded-full bg-[#FFC521] border border-[#11110F] font-mono-num text-[10px] font-extrabold text-[#11110F]">
+                      {formatINR(dish.price)}
+                    </span>
+                  </div>
+
+                  <div className="flex-1 min-w-0 space-y-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-[#FF6500]">
+                        <FssaiDot vegType={dish.veg_type} />
+                        {dish.cuisine} · {dish.eta_minutes}m
+                      </span>
+                      <span className="font-mono-num text-[10px] font-bold text-[#5A5344]">
+                        {(slideIdx % slides.length) + 1} / {slides.length}
+                      </span>
+                    </div>
+
+                    <h3 className="font-display text-base sm:text-lg leading-snug text-[#11110F] line-clamp-2">
+                      {dish.name}
+                    </h3>
+                    <p className="text-[11px] font-semibold text-[#5A5344] truncate">
+                      {dish.restaurant_name}
+                    </p>
+
+                    <div className="flex flex-wrap items-center gap-2 pt-1">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          onQuickAdd
+                            ? void onQuickAdd(dish.id, dish.name)
+                            : void sendMessage(`Order ${dish.name} from ${dish.restaurant_name}`)
+                        }
+                        className="pal-btn px-3.5 py-1 rounded-full bg-[#E23744] text-[#FFFAF0] text-[11px] font-extrabold inline-flex items-center gap-1 cursor-pointer"
+                      >
+                        <Plus className="w-3 h-3 stroke-[3]" /> ADD · {formatINR(dish.price)}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          void sendMessage(`Tell me about ${dish.name} from ${dish.restaurant_name}`)
+                        }
+                        className="px-3 py-1 rounded-full bg-[#F3EAD6] hover:bg-[#FFC521] border-2 border-[#11110F] text-[11px] font-extrabold text-[#11110F] cursor-pointer"
+                      >
+                        Ask Genie
+                      </button>
+                      {slides.length > 1 && (
+                        <div className="ml-auto inline-flex items-center gap-1">
+                          <button
+                            type="button"
+                            aria-label="Previous dish"
+                            onClick={() =>
+                              setSlideIdx((i) => (i - 1 + slides.length) % slides.length)
+                            }
+                            className="p-1 rounded-full bg-[#FFFAF0] hover:bg-[#FFC521] border-2 border-[#11110F] cursor-pointer"
+                          >
+                            <ChevronLeft className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            aria-label="Next dish"
+                            onClick={() => setSlideIdx((i) => (i + 1) % slides.length)}
+                            className="p-1 rounded-full bg-[#FFFAF0] hover:bg-[#FFC521] border-2 border-[#11110F] cursor-pointer"
+                          >
+                            <ChevronRight className="w-3.5 h-3.5" />
+                          </button>
                         </div>
-                      </div>
-                    </button>
-                  ))}
+                      )}
+                    </div>
+                  </div>
                 </div>
-              </div>
-            )}
+              );
+            })()}
 
             {suggestions && suggestions.usuals.usuals.filter((u) => u.safe_for_user).length > 0 && (
               <div className="p-4 rounded-2xl bg-[#FFC521]/35 comic-border">
@@ -581,10 +651,18 @@ export default function ChatPanel({
                   {m.content ? (
                     <RichText text={m.content} />
                   ) : (
-                    <div className="flex items-end gap-1.5 h-5 py-0.5" aria-label="Genie is typing">
-                      <span className="w-1.5 h-4 rounded-full bg-[#FF6500] typing-bar-1" />
-                      <span className="w-1.5 h-4 rounded-full bg-[#FFC521] typing-bar-2" />
-                      <span className="w-1.5 h-4 rounded-full bg-[#5AC52F] typing-bar-3" />
+                    <div className="flex items-center gap-2.5 py-0.5" aria-label="Genie is working">
+                      <div className="flex items-end gap-1 h-4">
+                        <span className="w-1.5 h-3.5 rounded-full bg-[#FF6500] typing-bar-1" />
+                        <span className="w-1.5 h-3.5 rounded-full bg-[#FFC521] typing-bar-2" />
+                        <span className="w-1.5 h-3.5 rounded-full bg-[#5AC52F] typing-bar-3" />
+                      </div>
+                      <span className="text-xs font-bold text-[#5A5344]">
+                        {statusText}
+                        <span className="font-mono-num ml-1.5 text-[#FF6500]">
+                          {elapsedSec.toFixed(1)}s
+                        </span>
+                      </span>
                     </div>
                   )}
                 </div>

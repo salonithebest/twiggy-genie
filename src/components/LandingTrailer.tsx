@@ -9,7 +9,6 @@ import { CITIES, type Diet, type PublicUser } from "@/lib/types";
 import { formatINR } from "@/lib/utils";
 import AnimatedBurger from "./AnimatedBurger";
 import ColdOpen from "./ColdOpen";
-import CursorAroma from "./CursorAroma";
 import LocationPickerModal from "./LocationPickerModal";
 import { PepBasil, PepChilliGreen, PepChilliRed, PepGarlic, PepLemon } from "./PepIngredients";
 import WaveDivider from "./WaveDivider";
@@ -243,7 +242,6 @@ export default function LandingTrailer({ onAuthenticated }: LandingTrailerProps)
 
   return (
     <div ref={rootRef} className="min-h-screen bg-[#FFFAF0] text-[#11110F] overflow-x-hidden">
-      <CursorAroma enabled showPizzaPointer />
       {!introDone && <ColdOpen onComplete={() => setIntroDone(true)} />}
 
       {/* FLOATING PEP PALS PILL NAVBAR */}

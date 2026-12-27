@@ -86,37 +86,45 @@ export default function ColdOpen({ onComplete }: ColdOpenProps) {
     const prefersReduced =
       typeof window !== "undefined" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const alreadySeen =
+      typeof window !== "undefined" && sessionStorage.getItem("twiggy_intro_seen") === "1";
 
-    if (prefersReduced) {
-      const t = setTimeout(onComplete, 180);
+    if (prefersReduced || alreadySeen) {
+      const t = setTimeout(onComplete, 80);
       return () => clearTimeout(t);
     }
 
-    // Play initial countdown tick for "3"
-    playTone(440, 0.13, "triangle", 0.13);
+    try {
+      sessionStorage.setItem("twiggy_intro_seen", "1");
+    } catch {
+      // ignore
+    }
+
+    // Punchy 2.1s countdown synced with crunch & zoom!
+    playTone(440, 0.12, "triangle", 0.13);
 
     const t2 = setTimeout(() => {
       setCount(2);
-      playTone(554.37, 0.13, "triangle", 0.14);
-    }, 650);
+      playTone(554.37, 0.12, "triangle", 0.14);
+    }, 450);
 
     const t1 = setTimeout(() => {
       setCount(1);
-      playTone(659.25, 0.15, "triangle", 0.15);
-    }, 1300);
+      playTone(659.25, 0.14, "triangle", 0.15);
+    }, 900);
 
     const tChomp = setTimeout(() => {
       setCount(0);
       setPhase("chomp");
       playChompChord();
-    }, 1900);
+    }, 1300);
 
     const tZoom = setTimeout(() => {
       setPhase("zoom");
       playZoomWhoosh();
-    }, 2500);
+    }, 1680);
 
-    const tDone = setTimeout(onComplete, 3400);
+    const tDone = setTimeout(onComplete, 2300);
 
     return () => {
       clearTimeout(t2);

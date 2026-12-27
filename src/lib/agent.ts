@@ -426,7 +426,9 @@ export async function runGenieStream(params: {
       system: buildSystemPrompt(params.user, prefsSummary),
       messages: params.messages,
       tools,
-      stopWhen: stepCountIs(6),
+      stopWhen: stepCountIs(4),
+      maxOutputTokens: 480,
+      abortSignal: AbortSignal.timeout(28_000),
       ...(modelInfo.isGemini35 ? {} : { temperature: 0.2 }),
     });
 

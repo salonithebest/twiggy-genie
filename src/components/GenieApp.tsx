@@ -22,7 +22,6 @@ import CartPanel from "./CartPanel";
 import CartToast, { type CartToastData } from "./CartToast";
 import ChatPanel from "./ChatPanel";
 import CursorAroma from "./CursorAroma";
-import DishSlideshow, { type SlideshowDish } from "./DishSlideshow";
 import ExploreDrawer from "./ExploreDrawer";
 import LandingTrailer from "./LandingTrailer";
 import LocationPickerModal from "./LocationPickerModal";
@@ -78,6 +77,18 @@ function getDisplayCity(address: string | undefined, fallbackHub: string): strin
   return fallbackHub;
 }
 
+interface SafeDishItem {
+  id: string;
+  name: string;
+  restaurant_name: string;
+  cuisine: string;
+  price: number;
+  eta_minutes: number;
+  veg_type: "veg" | "egg" | "nonveg";
+  spice_level?: number;
+  rating?: number;
+}
+
 export default function GenieApp() {
   const [user, setUser] = useState<PublicUser | null>(null);
   const [booting, setBooting] = useState(true);
@@ -85,12 +96,13 @@ export default function GenieApp() {
   const [cart, setCart] = useState<CartSummary | null>(null);
   const [orders, setOrders] = useState<OrderRecord[]>([]);
   const [suggestions, setSuggestions] = useState<ContextualSuggestionBundle | null>(null);
-  const [safeDishes, setSafeDishes] = useState<SlideshowDish[]>([]);
+  const [safeDishes, setSafeDishes] = useState<SafeDishItem[]>([]);
   const [profileOpen, setProfileOpen] = useState(false);
   const [locationOpen, setLocationOpen] = useState(false);
   const [bagDrawerOpen, setBagDrawerOpen] = useState(false);
   const [soundOn, setSoundOn] = useState(false);
-  const [aromaOn, setAromaOn] = useState(true);
+  // Default OFF so hungry users have a crisp, distraction-free UI; toggleable anytime in navbar!
+  const [aromaOn, setAromaOn] = useState(false);
   const [bagShakeKey, setBagShakeKey] = useState(0);
   const [toast, setToast] = useState<CartToastData | null>(null);
   const [latestOrder, setLatestOrder] = useState<OrderRecord | null>(null);
@@ -232,26 +244,18 @@ export default function GenieApp() {
     setOrders((prev) => prev.map((o) => (o.id === order.id ? order : o)));
   };
 
-  const handleQuickAddFromSlide = async (dish: SlideshowDish) => {
+  const handleQuickAddDish = async (dishId: string, dishName: string) => {
     const res = await fetch("/api/cart/items", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ dish_id: dish.id, quantity: 1 }),
+      body: JSON.stringify({ dish_id: dishId, quantity: 1 }),
     });
     const data = await res.json();
     if (!res.ok) {
-      handleSafetyBlocked(dish.name, data.error || "Cannot add this item right now.");
+      handleSafetyBlocked(dishName, data.error || "Cannot add this item right now.");
       return;
     }
-    handleCartUpdated(data, { dishName: dish.name, kind: "added" });
-  };
-
-  const handleAskGenieFromSlide = (dish: SlideshowDish) => {
-    setTab("chat");
-    setQueuedPrompt({
-      id: Date.now(),
-      text: `Tell me about ${dish.name} from ${dish.restaurant_name} and add it if it fits my diet`,
-    });
+    handleCartUpdated(data, { dishName, kind: "added" });
   };
 
   if (booting) {
@@ -411,122 +415,111 @@ export default function GenieApp() {
         </div>
       </header>
 
-      {/* Main 2027-coded Side-by-Side Stage (Slideshow + Chat + Bag on Chat tab!) */}
-      <main className="flex-1 min-h-0 p-3 sm:p-4 grid grid-cols-1 lg:grid-cols-12 gap-4 overflow-hidden max-w-[1680px] w-full mx-auto bg-[#FFFAF0]">
-        {tab === "chat" ? (
-          <>
-            {/* Left Showcase Section: One-by-one 2027 Dish Slideshow with floating chillies & steam */}
-            <div className="hidden lg:block lg:col-span-5 xl:col-span-4 min-h-0 overflow-hidden">
-              <DishSlideshow
-                dishes={safeDishes}
-                city={user.city}
-                diet={user.diet}
-                onAddToCart={handleQuickAddFromSlide}
-                onAskGenie={handleAskGenieFromSlide}
-              />
-            </div>
-
-            {/* Center/Right Focused Section: Genie Chat */}
-            <div className="lg:col-span-7 xl:col-span-5 min-h-0 overflow-hidden">
-              <ChatPanel
-                user={user}
-                suggestions={suggestions}
-                safeDishes={safeDishes}
-                onCartUpdated={(c) => handleCartUpdated(c)}
-                onOrderPlaced={handleOrderPlaced}
-                externalOrderToShow={latestOrder}
-                externalPrompt={queuedPrompt}
-              />
-            </div>
-
-            {/* Always-visible Desktop Bag on xl screens (drawer on lg/mobile) */}
-            <div className="hidden xl:block xl:col-span-3 min-h-0 overflow-hidden">
-              <CartPanel
-                user={user}
-                cart={cart}
-                safeDishes={safeDishes}
-                onCartUpdated={(c) => handleCartUpdated(c)}
-                onOrderPlaced={handleOrderPlaced}
-                onExpandFull={() => setBagDrawerOpen(true)}
-                shakeKey={bagShakeKey}
-              />
-            </div>
-          </>
-        ) : (
-          <>
-            <div className="lg:col-span-8 xl:col-span-9 min-h-0 overflow-hidden">
-              {tab === "explore" && (
-                <ExploreDrawer
-                  user={user}
-                  onCartUpdated={(c, dishName) => handleCartUpdated(c, { dishName, kind: "added" })}
-                  onBlocked={handleSafetyBlocked}
-                />
-              )}
-              {tab === "orders" && (
-                <div className="h-full overflow-y-auto space-y-4 pr-1 pb-4">
-                  {orders.length === 0 ? (
-                    <div className="h-full rounded-3xl bg-[#FFFFFF] comic-heavy comic-shadow flex flex-col items-center justify-center text-center p-10 space-y-3">
-                      <div className="w-16 h-16 rounded-full bg-[#FFC521] comic-border flex items-center justify-center text-[#11110F]">
-                        <Package className="w-8 h-8" />
-                      </div>
-                      <p className="font-display text-2xl text-[#11110F]">No orders yet!</p>
-                      <p className="text-sm font-medium text-[#5A5344] max-w-sm">
-                        Pick a delicious dish from the Menu or ask Genie to build your plate.
-                      </p>
-                      <button
-                        type="button"
-                        onClick={() => setTab("explore")}
-                        className="pal-btn px-6 py-2.5 rounded-full bg-[#FF6500] text-[#FFFAF0] font-display text-sm cursor-pointer"
-                      >
-                        Browse kitchens
-                      </button>
-                    </div>
-                  ) : (
-                    orders.map((ord) => (
-                      <OrderTrackerCard
-                        key={ord.id}
-                        initialOrder={ord}
-                        onOrderUpdated={handleOrderUpdated}
-                      />
-                    ))
-                  )}
+      {/* Spacious, comfortable 2-column layout (8 cols main + 4 cols Bag) */}
+      <main className="flex-1 min-h-0 p-3 sm:p-4 pb-20 lg:pb-4 grid grid-cols-1 lg:grid-cols-12 gap-4 overflow-hidden max-w-[1520px] w-full mx-auto bg-[#FFFAF0]">
+        <div className="lg:col-span-8 min-h-0 overflow-hidden">
+          {tab === "chat" && (
+            <ChatPanel
+              user={user}
+              suggestions={suggestions}
+              safeDishes={safeDishes}
+              onCartUpdated={(c) => handleCartUpdated(c)}
+              onOrderPlaced={handleOrderPlaced}
+              onQuickAdd={handleQuickAddDish}
+              externalOrderToShow={latestOrder}
+              externalPrompt={queuedPrompt}
+            />
+          )}
+          {tab === "explore" && (
+            <ExploreDrawer
+              user={user}
+              onCartUpdated={(c, dishName) => handleCartUpdated(c, { dishName, kind: "added" })}
+              onBlocked={handleSafetyBlocked}
+            />
+          )}
+          {tab === "orders" && (
+            <div className="h-full overflow-y-auto space-y-4 pr-1 pb-4">
+              {orders.length === 0 ? (
+                <div className="h-full rounded-3xl bg-[#FFFFFF] comic-heavy comic-shadow flex flex-col items-center justify-center text-center p-10 space-y-3">
+                  <div className="w-16 h-16 rounded-full bg-[#FFC521] comic-border flex items-center justify-center text-[#11110F]">
+                    <Package className="w-8 h-8" />
+                  </div>
+                  <p className="font-display text-2xl text-[#11110F]">No orders yet!</p>
+                  <p className="text-sm font-medium text-[#5A5344] max-w-sm">
+                    Pick a delicious dish from the Menu or ask Genie to build your plate.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setTab("explore")}
+                    className="pal-btn px-6 py-2.5 rounded-full bg-[#FF6500] text-[#FFFAF0] font-display text-sm cursor-pointer"
+                  >
+                    Browse kitchens
+                  </button>
                 </div>
+              ) : (
+                orders.map((ord) => (
+                  <OrderTrackerCard
+                    key={ord.id}
+                    initialOrder={ord}
+                    onOrderUpdated={handleOrderUpdated}
+                  />
+                ))
               )}
             </div>
+          )}
+        </div>
 
-            <div className="hidden lg:block lg:col-span-4 xl:col-span-3 min-h-0 overflow-hidden">
-              <CartPanel
-                user={user}
-                cart={cart}
-                safeDishes={safeDishes}
-                onCartUpdated={(c) => handleCartUpdated(c)}
-                onOrderPlaced={handleOrderPlaced}
-                onExpandFull={() => setBagDrawerOpen(true)}
-                shakeKey={bagShakeKey}
-              />
-            </div>
-          </>
-        )}
+        {/* Roomy, always-visible Desktop Bag */}
+        <div className="hidden lg:block lg:col-span-4 min-h-0 overflow-hidden">
+          <CartPanel
+            user={user}
+            cart={cart}
+            safeDishes={safeDishes}
+            onCartUpdated={(c) => handleCartUpdated(c)}
+            onOrderPlaced={handleOrderPlaced}
+            onExpandFull={() => setBagDrawerOpen(true)}
+            shakeKey={bagShakeKey}
+          />
+        </div>
       </main>
 
-      {/* Mobile Sticky Bottom Cart Pill */}
-      {(cart?.item_count ?? 0) > 0 && (
-        <div className="xl:hidden fixed bottom-4 inset-x-4 z-30 lg:left-auto lg:right-5 lg:w-72">
-          <button
-            type="button"
-            onClick={() => setBagDrawerOpen(true)}
-            className="pal-btn w-full py-3.5 px-5 rounded-full bg-[#E23744] text-[#FFFAF0] flex items-center justify-between font-extrabold text-sm cursor-pointer"
-          >
-            <span className="inline-flex items-center gap-2">
-              <ShoppingBag className="w-4 h-4" />
-              {cart!.item_count} item{cart!.item_count === 1 ? "" : "s"} in bag
-            </span>
-            <span className="font-mono-num">
-              {formatINR(cart!.total)} →
-            </span>
-          </button>
-        </div>
-      )}
+      {/* Clean Mobile Bottom Navigation Bar */}
+      <nav
+        aria-label="Mobile navigation"
+        className="lg:hidden fixed bottom-0 inset-x-0 z-30 h-16 bg-[#FFFAF0] border-t-[3px] border-[#11110F] grid grid-cols-4 items-center px-2"
+      >
+        {[
+          { id: "chat" as Tab, label: "Genie", icon: MessageSquare },
+          { id: "explore" as Tab, label: "Menu", icon: Compass },
+          { id: "orders" as Tab, label: "Orders", icon: Package },
+        ].map((item) => {
+          const Icon = item.icon;
+          const active = tab === item.id;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => setTab(item.id)}
+              className={`flex flex-col items-center justify-center gap-0.5 py-1 rounded-xl text-[10px] font-extrabold cursor-pointer ${
+                active ? "text-[#FF6500]" : "text-[#5A5344]"
+              }`}
+            >
+              <Icon className="w-5 h-5" />
+              <span>{item.label}</span>
+            </button>
+          );
+        })}
+        <button
+          type="button"
+          onClick={() => setBagDrawerOpen(true)}
+          className="flex flex-col items-center justify-center gap-0.5 py-1 rounded-xl text-[10px] font-extrabold text-[#E23744] cursor-pointer relative"
+        >
+          <ShoppingBag className="w-5 h-5" />
+          <span>
+            Bag{(cart?.item_count ?? 0) > 0 ? ` (${cart!.item_count})` : ""}
+          </span>
+        </button>
+      </nav>
 
       {/* Slide-Over Full-Height Bag Drawer */}
       {bagDrawerOpen && (

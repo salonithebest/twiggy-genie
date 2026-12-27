@@ -592,7 +592,14 @@ export async function previewOrder(user: UserRecord): Promise<OrderPreviewRecord
 
 export async function placeOrder(
   user: UserRecord,
-  params: { confirmation_id?: string; confirm_high_value?: boolean }
+  params: {
+    confirmation_id?: string;
+    confirm_high_value?: boolean;
+    recipient_name?: string;
+    contact_phone?: string;
+    payment_method?: "cod" | "upi" | "card";
+    delivery_note?: string;
+  }
 ): Promise<OrderRecord> {
   const confirmationId = params.confirmation_id?.trim();
   if (!confirmationId) {
@@ -676,6 +683,27 @@ export async function placeOrder(
   const restIds = [...new Set(cart.items.map((i) => i.restaurant_id))];
   const restNames = [...new Set(cart.items.map((i) => i.restaurant_name))];
 
+  const paymentMethod = params.payment_method ?? "cod";
+  const paymentStatus = paymentMethod === "cod" ? "PAY_ON_DELIVERY" : "PAID_DEMO";
+  const paymentLabel =
+    paymentMethod === "cod"
+      ? "Cash on Delivery"
+      : paymentMethod === "upi"
+      ? "UPI (Demo Paid)"
+      : "Card (Demo Paid)";
+  const recipientName = params.recipient_name?.trim() || user.name;
+  const contactPhone = params.contact_phone?.trim() || "";
+  const deliveryNote = params.delivery_note?.trim() || "";
+
+  const detailBits = [
+    `For ${recipientName}`,
+    contactPhone ? `(${contactPhone})` : "",
+    `· ${paymentLabel}`,
+    deliveryNote ? `· Note: ${deliveryNote}` : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+
   const order: OrderRecord = {
     id: `ORD-${randomBytes(4).toString("hex").toUpperCase()}`,
     user_id: user.id,
@@ -690,13 +718,18 @@ export async function placeOrder(
     total: preview.total,
     eta_minutes: preview.eta_minutes,
     delivery_address: user.address,
+    recipient_name: recipientName,
+    contact_phone: contactPhone || undefined,
+    payment_method: paymentMethod,
+    payment_status: paymentStatus,
+    delivery_note: deliveryNote || undefined,
     placed_at: nowIso,
     updated_at: nowIso,
     cancelled_at: null,
     events: [
       {
         status: "PLACED",
-        message: `Order placed with ${restNames.join(", ")}.`,
+        message: `Order placed with ${restNames.join(", ")}. ${detailBits}`,
         timestamp: nowIso,
       },
     ],

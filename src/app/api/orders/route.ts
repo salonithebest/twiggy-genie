@@ -10,6 +10,10 @@ export const dynamic = "force-dynamic";
 const placeSchema = z.object({
   confirmation_id: z.string().min(1),
   confirm_high_value: z.boolean().optional(),
+  recipient_name: z.string().min(1).max(80).optional(),
+  contact_phone: z.string().max(24).optional(),
+  payment_method: z.enum(["cod", "upi", "card"]).optional(),
+  delivery_note: z.string().max(200).optional(),
 });
 
 export async function GET(req: Request) {

@@ -200,6 +200,8 @@ export interface OrderEvent {
   timestamp: string;
 }
 
+export type PaymentMethod = "cod" | "upi" | "card";
+
 export interface OrderRecord {
   id: string;
   user_id: string;
@@ -214,6 +216,12 @@ export interface OrderRecord {
   total: number;
   eta_minutes: number;
   delivery_address: string;
+  recipient_name?: string;
+  contact_phone?: string;
+  payment_method?: PaymentMethod;
+  payment_status?: "PAY_ON_DELIVERY" | "PAID_DEMO";
+  delivery_note?: string;
+  cancel_reason?: string;
   placed_at: string;
   updated_at: string;
   cancelled_at: string | null;

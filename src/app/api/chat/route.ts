@@ -38,7 +38,7 @@ export async function POST(req: Request) {
   const incoming = Array.isArray(body?.messages) ? body!.messages : [];
   const messages: ModelMessage[] = incoming
     .filter((m) => (m.role === "user" || m.role === "assistant") && typeof m.content === "string" && m.content.trim().length > 0)
-    .slice(-20)
+    .slice(-10)
     .map((m) => ({
       role: m.role,
       content: m.content,
@@ -70,6 +70,7 @@ export async function POST(req: Request) {
       };
 
       try {
+        send({ type: "status", text: "Checking open kitchens for you..." });
         await runGenieStream({
           user,
           messages,
