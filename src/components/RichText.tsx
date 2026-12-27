@@ -8,13 +8,13 @@ interface RichTextProps {
 }
 
 /**
- * Safe React Markdown renderer for Genie chat subtitles.
+ * Safe React Markdown renderer for Genie chat replies.
  * Renders **bold**, *italic*, `code`, bullet lists, and headings
  * WITHOUT dangerouslySetInnerHTML or raw ** / * markers.
+ * Tuned for high contrast on Pep Pals cream/white bubbles.
  */
 function renderInline(line: string, keyPrefix: string): React.ReactNode[] {
   const nodes: React.ReactNode[] = [];
-  // Match **bold**, *italic*, or `code`
   const tokenRegex = /(\*\*[^*]+\*\*|\*[^*\n]+\*|`[^`]+`)/g;
   let lastIdx = 0;
   let match: RegExpExecArray | null;
@@ -27,13 +27,13 @@ function renderInline(line: string, keyPrefix: string): React.ReactNode[] {
     const raw = match[0];
     if (raw.startsWith("**") && raw.endsWith("**")) {
       nodes.push(
-        <strong key={`${keyPrefix}-b-${partIdx++}`} className="font-bold text-[#FFD60A]">
+        <strong key={`${keyPrefix}-b-${partIdx++}`} className="font-extrabold text-[#11110F]">
           {raw.slice(2, -2)}
         </strong>
       );
     } else if (raw.startsWith("*") && raw.endsWith("*")) {
       nodes.push(
-        <em key={`${keyPrefix}-i-${partIdx++}`} className="italic text-[#FFF4E0]">
+        <em key={`${keyPrefix}-i-${partIdx++}`} className="italic text-[#5A5344]">
           {raw.slice(1, -1)}
         </em>
       );
@@ -41,7 +41,7 @@ function renderInline(line: string, keyPrefix: string): React.ReactNode[] {
       nodes.push(
         <code
           key={`${keyPrefix}-c-${partIdx++}`}
-          className="font-mono-num text-[0.9em] px-1 py-0.5 bg-[#0A0A0A] text-[#C8FF00] border border-[#2A3136]"
+          className="font-mono-num text-[0.88em] px-1.5 py-0.5 rounded-md bg-[#F3EAD6] text-[#11110F] border-2 border-[#11110F]/80 font-bold"
         >
           {raw.slice(1, -1)}
         </code>
@@ -53,7 +53,6 @@ function renderInline(line: string, keyPrefix: string): React.ReactNode[] {
   if (lastIdx < line.length) {
     nodes.push(line.slice(lastIdx));
   }
-  // Safety pass: strip stray unmatched ** tokens so users never see raw markdown
   return nodes.map((n, i) =>
     typeof n === "string" ? (
       <React.Fragment key={`${keyPrefix}-t-${i}`}>
@@ -73,7 +72,7 @@ export default function RichText({ text, className = "" }: RichTextProps) {
   const flushList = (idx: number) => {
     if (listItems.length > 0) {
       blocks.push(
-        <ul key={`ul-${idx}`} className="space-y-1 my-1.5 pl-4 border-l-2 border-[#FF4D12]">
+        <ul key={`ul-${idx}`} className="space-y-1 my-1.5 pl-4 border-l-[3px] border-[#FF6500]">
           {listItems}
         </ul>
       );
@@ -115,7 +114,7 @@ export default function RichText({ text, className = "" }: RichTextProps) {
       blocks.push(
         <div
           key={`h-${idx}`}
-          className="font-display text-base tracking-wide text-[#FFD60A] uppercase mt-1"
+          className="font-display text-base tracking-tight text-[#FF6500] uppercase mt-1"
         >
           {headingMatch[1].replace(/\*\*/g, "")}
         </div>
@@ -132,5 +131,5 @@ export default function RichText({ text, className = "" }: RichTextProps) {
 
   flushList(lines.length);
 
-  return <div className={`space-y-1.5 ${className}`}>{blocks}</div>;
+  return <div className={`space-y-1.5 text-[#11110F] ${className}`}>{blocks}</div>;
 }

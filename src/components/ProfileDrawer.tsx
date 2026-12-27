@@ -54,34 +54,36 @@ export default function ProfileDrawer({ user, onClose, onSaved }: ProfileDrawerP
   }
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-50 bg-[#11110F]/65 backdrop-blur-sm flex items-center justify-center p-4">
       <div
         role="dialog"
         aria-label="Edit taste and safety profile"
-        className="w-full max-w-lg rounded-3xl bg-[#171513] border border-white/10 shadow-2xl p-6 text-[#FFF7EA]"
+        className="w-full max-w-lg rounded-3xl bg-[#FFFAF0] comic-heavy comic-shadow-lg p-6 text-[#11110F]"
       >
         <div className="flex items-center justify-between mb-5">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-2xl bg-[#22D36B]/15 text-[#22D36B] flex items-center justify-center">
+            <div className="w-10 h-10 rounded-full bg-[#5AC52F] comic-border text-[#11110F] flex items-center justify-center">
               <ShieldCheck className="w-5 h-5" />
             </div>
             <div>
               <h2 className="font-display text-xl leading-none">Your Profile</h2>
-              <p className="text-xs text-[#C9BFA9] mt-0.5">Diet, allergens &amp; default budget</p>
+              <p className="text-xs font-bold text-[#5A5344] mt-0.5">
+                Diet, allergens &amp; default budget
+              </p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close profile dialog"
-            className="p-2 rounded-full bg-white/[0.06] hover:bg-white/[0.12] text-[#C9BFA9] cursor-pointer"
+            className="p-2 rounded-full bg-[#FFFFFF] hover:bg-[#FE1701] hover:text-[#FFFAF0] border-2 border-[#11110F] text-[#11110F] cursor-pointer transition"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {err && (
-          <div className="mb-3 px-3.5 py-2.5 rounded-2xl bg-[#2C1412] border border-[#FF5722]/40 text-[#FFD6CC] text-xs font-semibold">
+          <div className="mb-3 px-3.5 py-2.5 rounded-2xl bg-[#FFE5E5] border-2 border-[#11110F] text-[#B31924] text-xs font-extrabold">
             {err}
           </div>
         )}
@@ -89,20 +91,20 @@ export default function ProfileDrawer({ user, onClose, onSaved }: ProfileDrawerP
         <form onSubmit={handleSave} className="space-y-4">
           <div className="grid sm:grid-cols-2 gap-3">
             <label className="block">
-              <span className="text-xs font-semibold text-[#C9BFA9]">Name</span>
+              <span className="text-xs font-extrabold text-[#11110F]">Name</span>
               <input
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="mt-1 w-full px-3.5 py-2.5 rounded-2xl border border-white/10 bg-[#0F0E0C] text-sm text-[#FFF7EA] focus:border-[#FFD13B]/60"
+                className="mt-1 w-full px-3.5 py-2.5 rounded-2xl border-2 border-[#11110F] bg-[#FFFFFF] text-sm font-semibold text-[#11110F]"
               />
             </label>
             <label className="block">
-              <span className="text-xs font-semibold text-[#C9BFA9]">City</span>
+              <span className="text-xs font-extrabold text-[#11110F]">City</span>
               <select
                 value={city}
                 onChange={(e) => setCity(e.target.value)}
-                className="mt-1 w-full px-3.5 py-2.5 rounded-2xl border border-white/10 bg-[#0F0E0C] text-sm text-[#FFF7EA] focus:border-[#FFD13B]/60"
+                className="mt-1 w-full px-3.5 py-2.5 rounded-2xl border-2 border-[#11110F] bg-[#FFFFFF] text-sm font-semibold text-[#11110F]"
               >
                 {CITIES.map((c) => (
                   <option key={c} value={c}>
@@ -114,39 +116,39 @@ export default function ProfileDrawer({ user, onClose, onSaved }: ProfileDrawerP
           </div>
 
           <label className="block">
-            <span className="text-xs font-semibold text-[#C9BFA9]">Delivery address</span>
+            <span className="text-xs font-extrabold text-[#11110F]">Delivery address</span>
             <input
               required
               value={address}
               onChange={(e) => setAddress(e.target.value)}
-              className="mt-1 w-full px-3.5 py-2.5 rounded-2xl border border-white/10 bg-[#0F0E0C] text-sm text-[#FFF7EA] focus:border-[#FFD13B]/60"
+              className="mt-1 w-full px-3.5 py-2.5 rounded-2xl border-2 border-[#11110F] bg-[#FFFFFF] text-sm font-semibold text-[#11110F]"
             />
           </label>
 
           <label className="block">
-            <span className="text-xs font-semibold text-[#C9BFA9]">Default budget (₹)</span>
+            <span className="text-xs font-extrabold text-[#11110F]">Default budget (₹)</span>
             <input
               type="number"
               min={50}
               max={50000}
               value={budget}
               onChange={(e) => setBudget(Number(e.target.value))}
-              className="mt-1 w-full px-3.5 py-2.5 rounded-2xl border border-white/10 bg-[#0F0E0C] font-mono-num text-sm text-[#FFF7EA] focus:border-[#FFD13B]/60"
+              className="mt-1 w-full px-3.5 py-2.5 rounded-2xl border-2 border-[#11110F] bg-[#FFFFFF] font-mono-num text-sm font-bold text-[#11110F]"
             />
           </label>
 
           <div>
-            <span className="text-xs font-semibold text-[#C9BFA9] block mb-2">Diet</span>
+            <span className="text-xs font-extrabold text-[#11110F] block mb-2">Diet</span>
             <div className="flex flex-wrap gap-2">
               {ALL_DIETS.map((d) => (
                 <button
                   key={d}
                   type="button"
                   onClick={() => setDiet(d)}
-                  className={`px-3.5 py-1.5 rounded-full text-xs font-bold capitalize border transition cursor-pointer ${
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-extrabold capitalize border-2 border-[#11110F] transition cursor-pointer ${
                     diet === d
-                      ? "bg-[#22D36B] text-[#0D0C0B] border-[#22D36B]"
-                      : "bg-white/[0.05] border-white/10 text-[#C9BFA9]"
+                      ? "bg-[#5AC52F] text-[#11110F] shadow-[2px_2px_0_#11110F]"
+                      : "bg-[#FFFFFF] text-[#11110F] hover:bg-[#FFC521]/40"
                   }`}
                 >
                   {d}
@@ -156,7 +158,7 @@ export default function ProfileDrawer({ user, onClose, onSaved }: ProfileDrawerP
           </div>
 
           <div>
-            <span className="text-xs font-semibold text-[#C9BFA9] block mb-2">
+            <span className="text-xs font-extrabold text-[#11110F] block mb-2">
               Allergens to block
             </span>
             <div className="flex flex-wrap gap-2">
@@ -167,10 +169,10 @@ export default function ProfileDrawer({ user, onClose, onSaved }: ProfileDrawerP
                     key={a}
                     type="button"
                     onClick={() => toggleAllergen(a)}
-                    className={`px-3.5 py-1.5 rounded-full text-xs font-bold border transition cursor-pointer ${
+                    className={`px-3.5 py-1.5 rounded-full text-xs font-extrabold border-2 border-[#11110F] transition cursor-pointer ${
                       active
-                        ? "bg-[#FF5722] text-white border-[#FF5722]"
-                        : "bg-white/[0.05] border-white/10 text-[#C9BFA9]"
+                        ? "bg-[#FE1701] text-[#FFFAF0] shadow-[2px_2px_0_#11110F]"
+                        : "bg-[#FFFFFF] text-[#11110F] hover:bg-[#FFE5E5]"
                     }`}
                   >
                     {a.replace("_", " ")}
@@ -184,14 +186,14 @@ export default function ProfileDrawer({ user, onClose, onSaved }: ProfileDrawerP
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl bg-white/[0.06] text-xs font-semibold text-[#C9BFA9] cursor-pointer"
+              className="px-4 py-2 rounded-full bg-[#F3EAD6] border-2 border-[#11110F] text-xs font-extrabold text-[#11110F] cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="px-5 py-2 rounded-xl bg-[#FFD13B] text-[#0D0C0B] text-xs font-bold inline-flex items-center gap-1.5 shadow-md cursor-pointer"
+              className="pal-btn px-5 py-2 rounded-full bg-[#FFC521] text-[#11110F] text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
             >
               {saving && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
               Save profile

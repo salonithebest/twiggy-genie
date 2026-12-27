@@ -197,8 +197,8 @@ export default function GenieApp() {
 
   if (booting) {
     return (
-      <div className="min-h-screen flex items-center justify-center cinema-grade text-sm font-semibold text-[#FFD13B] gap-2">
-        <Loader2 className="w-4 h-4 animate-spin" /> Heating up the kitchen...
+      <div className="min-h-screen flex items-center justify-center bg-[#FF6500] text-[#FFFAF0] font-display text-xl gap-3">
+        <Loader2 className="w-6 h-6 animate-spin" /> Warming up the pans...
       </div>
     );
   }
@@ -217,111 +217,115 @@ export default function GenieApp() {
   }));
 
   return (
-    <div className="h-screen flex flex-col cinema-grade text-[#FFF7EA] overflow-hidden relative">
-      <div className="film-grain" aria-hidden="true" />
-
+    <div className="h-screen flex flex-col bg-[#FFFAF0] text-[#11110F] overflow-hidden relative">
       <CartToast
         toast={toast}
         onDismiss={() => setToast(null)}
         onViewCart={() => setBagDrawerOpen(true)}
       />
 
-      {/* Sleek Frosted Glass Header */}
-      <header className="px-4 sm:px-6 h-16 bg-[#12100E]/85 backdrop-blur-xl border-b border-white/[0.08] flex items-center justify-between gap-3 shrink-0 z-20">
-        <div className="flex items-center gap-3 shrink-0">
-          <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#FFD13B] to-[#FF5722] flex items-center justify-center text-[#0D0C0B] shadow-lg shadow-[#FF5722]/25">
-            <UtensilsCrossed className="w-5 h-5" />
-          </div>
-          <div className="leading-none hidden sm:block">
-            <div className="font-display text-xl tracking-tight">
-              Twiggy<span className="text-[#FFD13B]">.</span>
+      {/* Pep Pals Floating Pill Navbar */}
+      <header className="px-3 sm:px-5 pt-2.5 pb-2 bg-[#FF6500] shrink-0 z-20">
+        <div className="max-w-[1600px] mx-auto px-3 sm:px-4 h-14 rounded-full bg-[#FFFAF0] comic-heavy comic-shadow-sm flex items-center justify-between gap-2 sm:gap-3">
+          <button
+            type="button"
+            onClick={() => setTab("chat")}
+            className="flex items-center gap-2.5 shrink-0 cursor-pointer"
+          >
+            <div className="w-9 h-9 rounded-full bg-[#FF6500] comic-border flex items-center justify-center text-[#FFFAF0]">
+              <UtensilsCrossed className="w-4 h-4 stroke-[2.5]" />
             </div>
-            <div className="text-[11px] text-[#C9BFA9] font-medium mt-0.5">
-              {user.city} · fresh &amp; fast
+            <div className="leading-none hidden sm:block text-left">
+              <div className="font-display text-lg tracking-tight text-[#11110F]">
+                TWIGGY<sup className="text-[9px] ml-0.5">TM</sup>
+              </div>
+              <div className="text-[10px] text-[#5A5344] font-bold mt-0.5">
+                {user.city} · live kitchens
+              </div>
             </div>
+          </button>
+
+          {/* Pill Tab Switcher */}
+          <nav
+            className="flex items-center gap-1 p-1 rounded-full bg-[#F3EAD6] border-2 border-[#11110F]"
+            aria-label="Main sections"
+          >
+            {[
+              { id: "chat" as Tab, label: "Genie Chat", icon: MessageSquare },
+              { id: "explore" as Tab, label: "Menu", icon: Compass },
+              {
+                id: "orders" as Tab,
+                label: `Orders${orders.length ? ` (${orders.length})` : ""}`,
+                icon: Package,
+              },
+            ].map((t) => {
+              const Icon = t.icon;
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => setTab(t.id)}
+                  className={`px-3 sm:px-3.5 py-1.5 rounded-full text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer transition ${
+                    tab === t.id
+                      ? "bg-[#11110F] text-[#FFFAF0]"
+                      : "text-[#11110F] hover:bg-[#FFC521]"
+                  }`}
+                >
+                  <Icon className="w-3.5 h-3.5" />
+                  <span className="hidden md:inline">{t.label}</span>
+                </button>
+              );
+            })}
+          </nav>
+
+          {/* Right Controls */}
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => setSoundOn((s) => !s)}
+              aria-label={soundOn ? "Mute sound" : "Enable sound"}
+              className="hidden sm:inline-flex p-2 rounded-full bg-[#FFFAF0] hover:bg-[#FFC521] border-2 border-[#11110F] text-[#11110F] cursor-pointer transition"
+            >
+              {soundOn ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setBagDrawerOpen(true)}
+              aria-label={`Open bag with ${cart?.item_count ?? 0} items`}
+              className={`px-3 sm:px-3.5 py-1.5 rounded-full font-mono-num text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer border-2 border-[#11110F] transition ${
+                (cart?.item_count ?? 0) > 0
+                  ? "bg-[#FFC521] text-[#11110F] shadow-[2px_2px_0_#11110F]"
+                  : "bg-[#FFFAF0] text-[#11110F] hover:bg-[#FFC521]"
+              }`}
+            >
+              <ShoppingBag className="w-3.5 h-3.5" />
+              <span>{cart?.item_count ?? 0}</span>
+              {(cart?.total ?? 0) > 0 && (
+                <span className="hidden sm:inline border-l-2 border-[#11110F]/30 pl-2">
+                  {formatINR(cart!.total)}
+                </span>
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setProfileOpen(true)}
+              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#5AC52F] border-2 border-[#11110F] text-xs font-extrabold text-[#11110F] hover:brightness-105 cursor-pointer transition capitalize"
+            >
+              <ShieldCheck className="w-3.5 h-3.5" />
+              <span>{user.diet}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleLogout}
+              aria-label="Log out"
+              className="p-2 rounded-full bg-[#FFFAF0] hover:bg-[#FE1701] hover:text-[#FFFAF0] border-2 border-[#11110F] text-[#11110F] cursor-pointer transition"
+            >
+              <LogOut className="w-3.5 h-3.5" />
+            </button>
           </div>
-        </div>
-
-        {/* Sleek Pill Tab Switcher */}
-        <nav
-          className="flex items-center gap-1 p-1 rounded-full bg-white/[0.06] border border-white/[0.08]"
-          aria-label="Main sections"
-        >
-          {[
-            { id: "chat" as Tab, label: "Genie Chat", icon: MessageSquare },
-            { id: "explore" as Tab, label: "Menu", icon: Compass },
-            {
-              id: "orders" as Tab,
-              label: `Orders${orders.length ? ` (${orders.length})` : ""}`,
-              icon: Package,
-            },
-          ].map((t) => {
-            const Icon = t.icon;
-            return (
-              <button
-                key={t.id}
-                type="button"
-                onClick={() => setTab(t.id)}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition ${
-                  tab === t.id
-                    ? "bg-[#FFD13B] text-[#0D0C0B] shadow-md"
-                    : "text-[#C9BFA9] hover:text-[#FFF7EA]"
-                }`}
-              >
-                <Icon className="w-3.5 h-3.5" />
-                <span className="hidden md:inline">{t.label}</span>
-              </button>
-            );
-          })}
-        </nav>
-
-        {/* Right Controls */}
-        <div className="flex items-center gap-2 shrink-0">
-          <button
-            type="button"
-            onClick={() => setSoundOn((s) => !s)}
-            aria-label={soundOn ? "Mute sound" : "Enable sound"}
-            className="hidden sm:inline-flex p-2 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-[#FFF7EA] cursor-pointer transition"
-          >
-            {soundOn ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setBagDrawerOpen(true)}
-            aria-label={`Open bag with ${cart?.item_count ?? 0} items`}
-            className={`px-3.5 py-1.5 rounded-full font-mono-num text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition ${
-              (cart?.item_count ?? 0) > 0
-                ? "bg-[#FFD13B] text-[#0D0C0B] shadow-lg shadow-[#FFD13B]/25"
-                : "bg-white/[0.06] text-[#FFF7EA] border border-white/10 hover:border-[#FFD13B]/50"
-            }`}
-          >
-            <ShoppingBag className="w-3.5 h-3.5" />
-            <span>{cart?.item_count ?? 0}</span>
-            {(cart?.total ?? 0) > 0 && (
-              <span className="hidden sm:inline border-l border-[#0D0C0B]/25 pl-2">
-                {formatINR(cart!.total)}
-              </span>
-            )}
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setProfileOpen(true)}
-            className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#22D36B]/15 border border-[#22D36B]/40 text-xs font-bold text-[#6CF0A1] hover:bg-[#22D36B]/25 cursor-pointer transition capitalize"
-          >
-            <ShieldCheck className="w-3.5 h-3.5" />
-            <span>{user.diet}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={handleLogout}
-            aria-label="Log out"
-            className="p-2 rounded-full bg-white/[0.06] hover:bg-red-500/20 border border-white/10 text-[#C9BFA9] hover:text-red-300 cursor-pointer transition"
-          >
-            <LogOut className="w-4 h-4" />
-          </button>
         </div>
       </header>
 
@@ -329,7 +333,7 @@ export default function GenieApp() {
       <FoodMarquee items={marqueeItems} onPickPrompt={handleMarqueePick} />
 
       {/* Main 12-col Stage */}
-      <main className="flex-1 min-h-0 p-3 sm:p-5 grid lg:grid-cols-12 gap-4 overflow-hidden max-w-[1600px] w-full mx-auto">
+      <main className="flex-1 min-h-0 p-3 sm:p-4 grid lg:grid-cols-12 gap-4 overflow-hidden max-w-[1600px] w-full mx-auto bg-[#FFFAF0]">
         <div className="lg:col-span-8 min-h-0 overflow-hidden">
           {tab === "chat" && (
             <ChatPanel
@@ -350,16 +354,23 @@ export default function GenieApp() {
             />
           )}
           {tab === "orders" && (
-            <div className="h-full overflow-y-auto space-y-4 pr-1">
+            <div className="h-full overflow-y-auto space-y-4 pr-1 pb-4">
               {orders.length === 0 ? (
-                <div className="h-full rounded-3xl bg-[#171513] border border-white/10 flex flex-col items-center justify-center text-center p-10 space-y-3 shadow-2xl">
-                  <div className="w-14 h-14 rounded-2xl bg-[#FFD13B]/15 text-[#FFD13B] flex items-center justify-center">
-                    <Package className="w-7 h-7" />
+                <div className="h-full rounded-3xl bg-[#FFFFFF] comic-heavy comic-shadow flex flex-col items-center justify-center text-center p-10 space-y-3">
+                  <div className="w-16 h-16 rounded-full bg-[#FFC521] comic-border flex items-center justify-center text-[#11110F]">
+                    <Package className="w-8 h-8" />
                   </div>
-                  <p className="font-display text-2xl text-[#FFF7EA]">No orders yet</p>
-                  <p className="text-sm text-[#C9BFA9] max-w-sm">
-                    Place your first order from the menu or Genie chat to follow it live right here.
+                  <p className="font-display text-2xl text-[#11110F]">No orders yet!</p>
+                  <p className="text-sm font-medium text-[#5A5344] max-w-sm">
+                    Pick a delicious dish from the Menu or ask Genie to build your plate.
                   </p>
+                  <button
+                    type="button"
+                    onClick={() => setTab("explore")}
+                    className="pal-btn px-6 py-2.5 rounded-full bg-[#FF6500] text-[#FFFAF0] font-display text-sm cursor-pointer"
+                  >
+                    Browse kitchens
+                  </button>
                 </div>
               ) : (
                 orders.map((ord) => (
@@ -394,14 +405,14 @@ export default function GenieApp() {
           <button
             type="button"
             onClick={() => setBagDrawerOpen(true)}
-            className="w-full py-3.5 px-5 rounded-full bg-[#FFD13B] text-[#0D0C0B] shadow-2xl flex items-center justify-between font-bold text-sm cursor-pointer"
+            className="pal-btn w-full py-3.5 px-5 rounded-full bg-[#E23744] text-[#FFFAF0] flex items-center justify-between font-extrabold text-sm cursor-pointer"
           >
             <span className="inline-flex items-center gap-2">
               <ShoppingBag className="w-4 h-4" />
               {cart!.item_count} item{cart!.item_count === 1 ? "" : "s"} in bag
             </span>
             <span className="font-mono-num">
-              {formatINR(cart!.total)} →
+              {formatINR(cart!.total)} · View bag →
             </span>
           </button>
         </div>
@@ -410,7 +421,7 @@ export default function GenieApp() {
       {/* Slide-Over Full-Height Bag Drawer */}
       {bagDrawerOpen && (
         <div
-          className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex justify-end"
+          className="fixed inset-0 z-50 bg-[#11110F]/60 backdrop-blur-sm flex justify-end"
           onClick={() => setBagDrawerOpen(false)}
         >
           <div onClick={(e) => e.stopPropagation()} className="w-full max-w-md h-full">

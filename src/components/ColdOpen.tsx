@@ -7,13 +7,12 @@ interface ColdOpenProps {
 }
 
 /**
- * Scene 1: ~2-second Cold Open.
- * Black screen -> "TWIGGY." slams in -> hard cut to slow-mo food frame ->
- * cinema letterbox bars slide away to reveal the hero.
- * Skippable; honors prefers-reduced-motion strictly.
+ * Pep Pals-inspired bright #FD6300 preloader with counter 0 -> 100
+ * and "SKIP INTRO ↗" button.
  */
 export default function ColdOpen({ onComplete }: ColdOpenProps) {
-  const [stage, setStage] = useState<"slam" | "cut" | "reveal" | "done">("slam");
+  const [count, setCount] = useState(0);
+  const [leaving, setLeaving] = useState(false);
 
   useEffect(() => {
     const prefersReduced =
@@ -21,87 +20,62 @@ export default function ColdOpen({ onComplete }: ColdOpenProps) {
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     if (prefersReduced) {
-      const t = setTimeout(() => {
-        setStage("done");
-        onComplete();
-      }, 280);
+      const t = setTimeout(onComplete, 200);
       return () => clearTimeout(t);
     }
 
-    const t1 = setTimeout(() => setStage("cut"), 750);
-    const t2 = setTimeout(() => setStage("reveal"), 1450);
-    const t3 = setTimeout(() => {
-      setStage("done");
-      onComplete();
-    }, 2100);
+    const start = Date.now();
+    const duration = 1250;
+    const raf = setInterval(() => {
+      const pct = Math.min(100, Math.round(((Date.now() - start) / duration) * 100));
+      setCount(pct);
+      if (pct >= 100) {
+        clearInterval(raf);
+        setLeaving(true);
+        setTimeout(onComplete, 350);
+      }
+    }, 30);
 
-    return () => {
-      clearTimeout(t1);
-      clearTimeout(t2);
-      clearTimeout(t3);
-    };
+    return () => clearInterval(raf);
   }, [onComplete]);
-
-  if (stage === "done") return null;
 
   return (
     <div
-      className="fixed inset-0 z-[100] bg-[#0A0A0A] overflow-hidden"
+      className={`fixed inset-0 z-[100] bg-[#FD6300] text-[#11110F] flex flex-col items-center justify-between p-6 sm:p-10 transition-transform duration-500 ease-[cubic-bezier(0.76,0,0.24,1)] ${
+        leaving ? "-translate-y-full" : "translate-y-0"
+      }`}
       role="dialog"
-      aria-label="Twiggy intro trailer"
+      aria-label="Loading Twiggy"
     >
-      {/* Hard cut slow-motion cheese / food frame */}
-      {stage !== "slam" && (
-        <div className="absolute inset-0 bg-[#072128]">
-          <img
-            src="/images/north-indian.jpg"
-            alt="Slow motion steaming Butter Paneer and naan"
-            className="w-full h-full object-cover animate-push-in opacity-90"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0A0A0A] via-[#072128]/25 to-[#0A0A0A]/80" />
-          <div className="absolute inset-0 flex items-center justify-center">
-            <span className="font-mono-num text-xs tracking-[0.35em] uppercase px-3 py-1 bg-[#0A0A0A] text-[#FFD60A] border border-[#FFD60A]">
-              now showing
-            </span>
-          </div>
+      <div className="w-full flex items-center justify-between">
+        <span className="font-display text-2xl sm:text-3xl tracking-tight">TWIGGY™</span>
+        <button
+          type="button"
+          onClick={() => {
+            setLeaving(true);
+            setTimeout(onComplete, 180);
+          }}
+          className="px-4 py-1.5 rounded-full bg-[#FFFAF0] text-[#11110F] comic-border comic-shadow-sm text-xs font-extrabold uppercase cursor-pointer hover:bg-[#FFC521] transition"
+        >
+          Skip intro ↗
+        </button>
+      </div>
+
+      <div className="text-center space-y-2">
+        <div className="font-display text-6xl sm:text-9xl leading-none animate-bottle-drop">
+          {count}%
         </div>
-      )}
+        <p className="font-hand text-2xl sm:text-3xl font-bold">
+          Dropping fresh cheese &amp; sizzling spice...
+        </p>
+      </div>
 
-      {/* Slam title frame */}
-      {stage === "slam" && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center">
-          <h1 className="font-display text-7xl sm:text-9xl text-[#FFF4E0] tracking-tight animate-title-slam leading-none">
-            TWIGGY<span className="text-[#FF4D12]">.</span>
-          </h1>
-          <div className="mt-3 font-mono-num text-xs uppercase tracking-[0.35em] text-[#FFD60A]">
-            a film about dinner
-          </div>
-        </div>
-      )}
-
-      {/* Cinema letterbox bars sliding away on reveal */}
-      <div
-        className={`absolute top-0 inset-x-0 h-[14vh] bg-[#0A0A0A] border-b border-[#2A3136] ${
-          stage === "reveal" ? "animate-letterbox-top" : ""
-        }`}
-      />
-      <div
-        className={`absolute bottom-0 inset-x-0 h-[14vh] bg-[#0A0A0A] border-t border-[#2A3136] ${
-          stage === "reveal" ? "animate-letterbox-bottom" : ""
-        }`}
-      />
-
-      {/* Skip control (sharp square button, WCAG contrast) */}
-      <button
-        type="button"
-        onClick={() => {
-          setStage("done");
-          onComplete();
-        }}
-        className="absolute bottom-5 right-5 z-10 px-3 py-1.5 bg-[#0A0A0A] text-[#FFF4E0] hover:bg-[#FFD60A] hover:text-[#0A0A0A] border-2 border-[#FFF4E0] font-mono-num text-xs font-bold uppercase cursor-pointer"
-      >
-        Skip intro
-      </button>
+      <div className="w-full max-w-md h-4 rounded-full bg-[#FFFAF0] comic-border overflow-hidden">
+        <div
+          className="h-full bg-[#11110F] transition-all duration-75"
+          style={{ width: `${count}%` }}
+        />
+      </div>
     </div>
   );
 }

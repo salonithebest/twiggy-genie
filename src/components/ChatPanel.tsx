@@ -53,11 +53,17 @@ interface ChatPanelProps {
 }
 
 const QUICK_CHIPS = [
-  { label: "make it two", prompt: "Make it two" },
-  { label: "no peanuts", prompt: "Keep it strictly free of peanuts" },
-  { label: "kuch tasty dikhao", prompt: "Kuch tasty dikhao under my budget" },
-  { label: "something milder", prompt: "Swap it for something less spicy" },
+  { label: "make it two", prompt: "Make it two", bg: "bg-[#FFC521] text-[#11110F] -rotate-1" },
+  { label: "no peanuts", prompt: "Keep it strictly free of peanuts", bg: "bg-[#FFFAF0] text-[#11110F] rotate-1" },
+  { label: "kuch tasty dikhao", prompt: "Kuch tasty dikhao under my budget", bg: "bg-[#FF6500] text-[#FFFAF0] -rotate-1" },
+  { label: "something milder", prompt: "Swap it for something less spicy", bg: "bg-[#5AC52F] text-[#11110F] rotate-1" },
 ];
+
+function FssaiDot({ vegType }: { vegType: "veg" | "egg" | "nonveg" }) {
+  if (vegType === "veg") return <span className="fssai-veg" title="Vegetarian" />;
+  if (vegType === "egg") return <span className="fssai-egg" title="Contains egg" />;
+  return <span className="fssai-nonveg" title="Non-vegetarian" />;
+}
 
 function humanToolLabel(toolName: string, blocked?: boolean, calling?: boolean): string {
   if (blocked) return "Skipped an unsafe or unavailable item";
@@ -94,43 +100,43 @@ function ActivityRow({ traces }: { traces: ChatMessageTrace[] }) {
   const anyBlocked = traces.some((t) => t.blocked);
 
   return (
-    <div className="rounded-2xl border border-white/10 bg-[#1B1916] text-[11px] max-w-[90%] overflow-hidden">
+    <div className="rounded-2xl border-2 border-[#11110F] bg-[#F3EAD6] text-[11px] max-w-[90%] overflow-hidden shadow-[2px_2px_0_#11110F]">
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        className="w-full px-3.5 py-2 flex items-center justify-between gap-3 text-left cursor-pointer hover:bg-white/[0.04] transition"
+        className="w-full px-3.5 py-2 flex items-center justify-between gap-3 text-left cursor-pointer hover:bg-[#FFC521]/40 transition"
       >
-        <span className="inline-flex items-center gap-2 font-medium text-[#EFE6D5] truncate">
+        <span className="inline-flex items-center gap-2 font-bold text-[#11110F] truncate">
           {anyCalling ? (
             <span className="inline-flex items-end gap-[2px] h-3" aria-hidden="true">
-              <span className="w-[3px] h-3 rounded-full bg-[#FFD13B] typing-bar-1" />
-              <span className="w-[3px] h-3 rounded-full bg-[#FF5722] typing-bar-2" />
-              <span className="w-[3px] h-3 rounded-full bg-[#22D36B] typing-bar-3" />
+              <span className="w-[3px] h-3 rounded-full bg-[#FF6500] typing-bar-1" />
+              <span className="w-[3px] h-3 rounded-full bg-[#FFC521] typing-bar-2" />
+              <span className="w-[3px] h-3 rounded-full bg-[#5AC52F] typing-bar-3" />
             </span>
           ) : anyBlocked ? (
-            <ShieldAlert className="w-3.5 h-3.5 text-[#FF5722] shrink-0" />
+            <ShieldAlert className="w-3.5 h-3.5 text-[#FE1701] shrink-0" />
           ) : (
-            <CheckCircle2 className="w-3.5 h-3.5 text-[#22D36B] shrink-0" />
+            <CheckCircle2 className="w-3.5 h-3.5 text-[#0F8A3B] shrink-0" />
           )}
           <span className="truncate">
             {humanToolLabel(latest.toolName, latest.blocked, latest.status === "calling")}
           </span>
         </span>
-        <span className="inline-flex items-center gap-1 shrink-0 font-mono-num text-[10px] text-[#B8AE9A]">
+        <span className="inline-flex items-center gap-1 shrink-0 font-mono-num text-[10px] font-bold text-[#5A5344]">
           {traces.length} {traces.length === 1 ? "step" : "steps"}
           {open ? <ChevronDown className="w-3 h-3" /> : <ChevronRight className="w-3 h-3" />}
         </span>
       </button>
 
       {open && (
-        <div className="px-3.5 pb-2.5 pt-2 border-t border-white/[0.08] space-y-2 max-h-48 overflow-auto bg-[#12100E]">
+        <div className="px-3.5 pb-2.5 pt-2 border-t-2 border-[#11110F]/20 space-y-2 max-h-48 overflow-auto bg-[#FFFAF0]">
           {traces.map((t, i) => (
-            <div key={i} className="font-mono-num text-[10px] text-[#C9BFA9] space-y-0.5">
-              <div className="flex items-center justify-between font-bold text-[#FFD13B]">
+            <div key={i} className="font-mono-num text-[10px] text-[#5A5344] space-y-0.5">
+              <div className="flex items-center justify-between font-extrabold text-[#11110F]">
                 <span>{t.toolName}</span>
                 <span>{t.durationMs !== undefined ? `${t.durationMs}ms` : "..."}</span>
               </div>
-              <pre className="whitespace-pre-wrap break-all opacity-75">
+              <pre className="whitespace-pre-wrap break-all opacity-80">
                 {JSON.stringify(t.args)}
               </pre>
             </div>
@@ -361,16 +367,18 @@ export default function ChatPanel({
     ) ?? safeDishes[1];
 
   return (
-    <div className="h-full flex flex-col rounded-3xl bg-[#171513]/95 border border-white/[0.09] shadow-2xl overflow-hidden">
-      {/* Sleek header */}
-      <div className="px-5 py-3.5 border-b border-white/[0.08] bg-[#141210] flex items-center justify-between gap-3 shrink-0">
+    <div className="h-full flex flex-col rounded-3xl bg-[#FFFFFF] comic-heavy comic-shadow overflow-hidden">
+      {/* Playful Pep Pals Chat Header */}
+      <div className="px-4 sm:px-5 py-3 border-b-[3px] border-[#11110F] bg-[#FFFAF0] flex items-center justify-between gap-3 shrink-0">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="w-9 h-9 rounded-2xl bg-gradient-to-br from-[#FFD13B] to-[#FF5722] text-[#0D0C0B] flex items-center justify-center shrink-0">
-            <Sparkles className="w-4 h-4" />
+          <div className="w-9 h-9 rounded-full bg-[#FF6500] comic-border text-[#FFFAF0] flex items-center justify-center shrink-0">
+            <Sparkles className="w-4 h-4 stroke-[2.5]" />
           </div>
           <div className="min-w-0">
-            <h2 className="font-display text-base text-[#FFF7EA] leading-none">Genie</h2>
-            <p className="text-xs text-[#C9BFA9] truncate mt-0.5 capitalize">
+            <h2 className="font-display text-base text-[#11110F] leading-none">
+              Genie <span className="font-hand text-lg text-[#FF6500] font-bold">your buddy</span>
+            </h2>
+            <p className="text-[11px] font-bold text-[#5A5344] truncate mt-0.5 capitalize">
               {user.city} · {user.diet}
               {user.allergens.length > 0 ? ` · no ${user.allergens.join(", ")}` : ""} · max ₹{user.default_budget}
             </p>
@@ -379,8 +387,8 @@ export default function ChatPanel({
 
         <div className="flex items-center gap-2 shrink-0">
           {suggestions && (
-            <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/[0.06] border border-white/10 text-xs font-semibold text-[#FFD13B]">
-              <CloudSun className="w-3.5 h-3.5 text-[#22D36B]" />
+            <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFC521] border-2 border-[#11110F] text-[11px] font-extrabold text-[#11110F]">
+              <CloudSun className="w-3.5 h-3.5" />
               {suggestions.weather.temperature_c}°C · {suggestions.meal_slot}
             </span>
           )}
@@ -388,10 +396,10 @@ export default function ChatPanel({
             type="button"
             onClick={() => setAutoSpeak((v) => !v)}
             aria-label={autoSpeak ? "Turn voice replies off" : "Turn voice replies on"}
-            className={`p-2 rounded-full border transition cursor-pointer ${
+            className={`p-2 rounded-full border-2 border-[#11110F] transition cursor-pointer ${
               autoSpeak
-                ? "bg-[#FFD13B] text-[#0D0C0B] border-[#FFD13B]"
-                : "bg-white/[0.06] text-[#C9BFA9] border-white/10 hover:text-[#FFF7EA]"
+                ? "bg-[#5AC52F] text-[#11110F]"
+                : "bg-[#FFFAF0] text-[#11110F] hover:bg-[#FFC521]"
             }`}
           >
             {autoSpeak ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
@@ -403,15 +411,15 @@ export default function ChatPanel({
       <div
         ref={scrollRef}
         aria-live="polite"
-        className="flex-1 min-h-0 overflow-y-auto px-4 sm:px-6 py-5 space-y-5"
+        className="flex-1 min-h-0 overflow-y-auto px-4 sm:px-6 py-5 space-y-5 bg-[#FFFAF0]"
       >
         {messages.length === 0 ? (
           <div className="max-w-4xl mx-auto space-y-6">
-            {/* Warm Atmospheric Hero Card */}
-            <div className="relative rounded-3xl overflow-hidden bg-gradient-to-br from-[#251A12] via-[#1B1612] to-[#11201A] border border-white/10 p-6 sm:p-7 grid sm:grid-cols-12 gap-5 items-center shadow-xl">
+            {/* Pep Pals Sun-Orange Hero Banner */}
+            <div className="relative rounded-3xl overflow-hidden bg-[#FF6500] comic-heavy comic-shadow p-5 sm:p-6 grid sm:grid-cols-12 gap-4 items-center">
               <div className="sm:col-span-7 space-y-3">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FF5722]/20 border border-[#FF5722]/40 text-xs font-bold text-[#FF997A]">
-                  <Flame className="w-3.5 h-3.5 text-[#FF5722]" />
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFFAF0] border-2 border-[#11110F] text-xs font-extrabold text-[#11110F] shadow-[2px_2px_0_#11110F]">
+                  <Flame className="w-3.5 h-3.5 text-[#FE1701]" />
                   {suggestions?.greeting ?? `Hey ${user.name.split(" ")[0]}!`}
                 </span>
 
@@ -441,8 +449,8 @@ export default function ChatPanel({
                   }
                 />
 
-                <p className="text-xs sm:text-sm text-[#C9BFA9] leading-relaxed">
-                  {suggestions?.mood_hint ?? `Safe ${user.diet} picks in ${user.city} ready to order.`}
+                <p className="text-xs sm:text-sm font-bold text-[#11110F] leading-relaxed">
+                  {suggestions?.mood_hint ?? `Safe ${user.diet} picks in ${user.city} ready to drop in your bag.`}
                 </p>
               </div>
               <div className="sm:col-span-5 flex justify-center">
@@ -450,49 +458,55 @@ export default function ChatPanel({
               </div>
             </div>
 
-            {/* Mouth-watering rounded dish cards */}
+            {/* Zomato × Pep Pals Dish Sticker Cards */}
             {safeDishes.length > 0 && (
               <div>
                 <div className="flex items-center justify-between mb-3">
-                  <span className="text-xs font-bold uppercase tracking-wider text-[#FFD13B]">
+                  <span className="font-display text-lg text-[#11110F]">
                     Curated for you in {user.city}
                   </span>
-                  <span className="text-xs font-semibold text-[#22D36B] capitalize">
+                  <span className="px-2.5 py-0.5 rounded-full bg-[#5AC52F] border-2 border-[#11110F] text-[11px] font-extrabold text-[#11110F] capitalize">
                     {user.diet}-safe · under ₹{user.default_budget}
                   </span>
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3.5">
-                  {safeDishes.slice(0, 6).map((dish) => (
+                  {safeDishes.slice(0, 6).map((dish, idx) => (
                     <button
                       key={dish.id}
                       type="button"
                       onClick={() =>
                         void sendMessage(`Order ${dish.name} from ${dish.restaurant_name}`)
                       }
-                      className="group rounded-2xl bg-[#1E1B18] border border-white/10 hover:border-[#FFD13B]/60 overflow-hidden text-left cursor-pointer transition-all duration-300 hover:-translate-y-1 shadow-lg flex flex-col"
+                      className={`group rounded-2xl bg-[#FFFFFF] comic-border comic-shadow-sm overflow-hidden text-left cursor-pointer transition-all duration-200 hover:-translate-y-1 flex flex-col ${
+                        idx % 2 === 0 ? "hover:-rotate-1" : "hover:rotate-1"
+                      }`}
                     >
-                      <div className="relative h-32 w-full overflow-hidden">
+                      <div className="relative h-32 w-full overflow-hidden border-b-[3px] border-[#11110F]">
                         <img
                           src={getDishImage(dish.name, dish.cuisine)}
                           alt={dish.name}
                           loading="lazy"
                           className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
                         />
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
-                        <span className="absolute top-2 left-2 px-2.5 py-0.5 rounded-full bg-black/80 text-[#FFF7EA] text-[10px] font-bold">
+                        <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-[#11110F] text-[#FFFAF0] text-[10px] font-extrabold">
                           {dish.cuisine}
                         </span>
-                        <span className="absolute bottom-2 right-2 px-2.5 py-0.5 rounded-full bg-[#FFD13B] text-[#0D0C0B] font-mono-num text-[11px] font-bold shadow">
+                        <span className="absolute bottom-2 right-2 px-2.5 py-0.5 rounded-full bg-[#FFC521] border-2 border-[#11110F] text-[#11110F] font-mono-num text-[11px] font-extrabold">
                           {formatINR(dish.price)}
                         </span>
                       </div>
-                      <div className="p-3 flex-1 flex flex-col justify-between">
-                        <div className="text-sm font-bold leading-snug text-[#FFF7EA] line-clamp-2">
-                          {dish.name}
+                      <div className="p-3 flex-1 flex flex-col justify-between gap-1.5">
+                        <div className="flex items-start gap-1.5">
+                          <span className="mt-1 shrink-0">
+                            <FssaiDot vegType={dish.veg_type} />
+                          </span>
+                          <div className="text-sm font-extrabold leading-snug text-[#11110F] line-clamp-2">
+                            {dish.name}
+                          </div>
                         </div>
-                        <div className="flex items-center justify-between text-[11px] mt-1.5 text-[#C9BFA9]">
+                        <div className="flex items-center justify-between text-[11px] font-bold text-[#5A5344]">
                           <span className="truncate">{dish.restaurant_name}</span>
-                          <span className="font-mono-num text-[#22D36B] font-semibold shrink-0 ml-1">
+                          <span className="font-mono-num text-[#0F8A3B] font-extrabold shrink-0 ml-1">
                             {dish.eta_minutes}m
                           </span>
                         </div>
@@ -504,9 +518,9 @@ export default function ChatPanel({
             )}
 
             {suggestions && suggestions.usuals.usuals.filter((u) => u.safe_for_user).length > 0 && (
-              <div className="p-4 rounded-2xl bg-[#1E1B18] border border-white/10">
-                <div className="text-xs font-bold uppercase tracking-wider text-[#22D36B] flex items-center gap-1.5 mb-2.5">
-                  <History className="w-3.5 h-3.5" /> Order your usual again
+              <div className="p-4 rounded-2xl bg-[#FFC521]/35 comic-border">
+                <div className="text-xs font-extrabold uppercase tracking-wider text-[#11110F] flex items-center gap-1.5 mb-2.5">
+                  <History className="w-3.5 h-3.5 text-[#FF6500]" /> Order your usual again
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {suggestions.usuals.usuals
@@ -519,7 +533,7 @@ export default function ChatPanel({
                         onClick={() =>
                           void sendMessage(`Order my usual ${u.dish_name} from ${u.restaurant_name}`)
                         }
-                        className="px-3.5 py-1.5 rounded-full bg-white/[0.06] hover:bg-[#FFD13B] text-[#FFF7EA] hover:text-[#0D0C0B] border border-white/10 text-xs font-semibold cursor-pointer transition"
+                        className="pal-btn px-3.5 py-1.5 rounded-full bg-[#FFFAF0] hover:bg-[#FFC521] text-[#11110F] text-xs font-extrabold cursor-pointer"
                       >
                         {u.dish_name} · {formatINR(u.price)}
                       </button>
@@ -537,24 +551,22 @@ export default function ChatPanel({
               {m.traces && m.traces.length > 0 && <ActivityRow traces={m.traces} />}
 
               {m.role === "user" ? (
-                <div className="max-w-[85%] px-4 py-2.5 rounded-2xl rounded-br-md bg-[#FFD13B] text-[#0D0C0B] text-sm font-semibold shadow-md">
+                <div className="max-w-[85%] px-4 py-2.5 rounded-2xl rounded-br-sm bg-[#FFC521] comic-border comic-shadow-sm text-[#11110F] text-sm font-extrabold">
                   {m.content}
                 </div>
               ) : (
                 <div
-                  className={`max-w-[90%] px-4 py-3 rounded-2xl rounded-bl-md border text-sm shadow-md ${
-                    m.error
-                      ? "bg-[#2C1614] border-[#FF5722]/40 text-[#FFD6CC]"
-                      : "bg-[#211E1B] border-white/10 text-[#FFF7EA]"
+                  className={`max-w-[90%] px-4 py-3 rounded-2xl rounded-bl-sm comic-border comic-shadow-sm text-sm ${
+                    m.error ? "bg-[#FFE5E5] text-[#B31924]" : "bg-[#FFFFFF] text-[#11110F]"
                   }`}
                 >
                   {m.content ? (
                     <RichText text={m.content} />
                   ) : (
                     <div className="flex items-end gap-1.5 h-5 py-0.5" aria-label="Genie is typing">
-                      <span className="w-1.5 h-4 rounded-full bg-[#FFD13B] typing-bar-1" />
-                      <span className="w-1.5 h-4 rounded-full bg-[#FF5722] typing-bar-2" />
-                      <span className="w-1.5 h-4 rounded-full bg-[#22D36B] typing-bar-3" />
+                      <span className="w-1.5 h-4 rounded-full bg-[#FF6500] typing-bar-1" />
+                      <span className="w-1.5 h-4 rounded-full bg-[#FFC521] typing-bar-2" />
+                      <span className="w-1.5 h-4 rounded-full bg-[#5AC52F] typing-bar-3" />
                     </div>
                   )}
                 </div>
@@ -570,15 +582,15 @@ export default function ChatPanel({
         )}
       </div>
 
-      {/* Sleek Rounded Quick Reply Chips */}
-      <div className="px-4 py-2.5 border-t border-white/[0.06] bg-[#141210] flex items-center gap-2 overflow-x-auto shrink-0">
+      {/* Playful Tilted Quick-Reply Sticker Chips */}
+      <div className="px-4 py-2.5 border-t-[3px] border-[#11110F] bg-[#F3EAD6] flex items-center gap-2 overflow-x-auto shrink-0">
         {QUICK_CHIPS.map((c) => (
           <button
             key={c.label}
             type="button"
             disabled={streaming}
             onClick={() => void sendMessage(c.prompt)}
-            className="px-3.5 py-1.5 rounded-full bg-white/[0.06] hover:bg-[#FFD13B] text-[#EFE6D5] hover:text-[#0D0C0B] border border-white/10 text-xs font-semibold whitespace-nowrap cursor-pointer transition disabled:opacity-50"
+            className={`px-3.5 py-1.5 rounded-full border-2 border-[#11110F] shadow-[2px_2px_0_#11110F] text-xs font-extrabold whitespace-nowrap cursor-pointer transition hover:-translate-y-0.5 hover:rotate-0 disabled:opacity-50 ${c.bg}`}
           >
             {c.label}
           </button>
@@ -591,17 +603,17 @@ export default function ChatPanel({
           e.preventDefault();
           void sendMessage();
         }}
-        className="p-3.5 border-t border-white/[0.08] bg-[#12100E] shrink-0"
+        className="p-3 bg-[#FFFFFF] border-t-[3px] border-[#11110F] shrink-0"
       >
-        <div className="flex items-center gap-2 rounded-2xl bg-[#1E1B18] border border-white/10 px-2.5 py-2 focus-within:border-[#FFD13B]/60 focus-within:ring-2 focus-within:ring-[#FFD13B]/20 transition">
+        <div className="flex items-center gap-2 rounded-full bg-[#FFFAF0] border-[3px] border-[#11110F] px-2 py-1.5 shadow-[3px_3px_0_#11110F]">
           <button
             type="button"
             onClick={toggleVoiceInput}
             aria-label={listening ? "Stop voice input" : "Start voice input"}
-            className={`p-2 rounded-xl transition cursor-pointer shrink-0 ${
+            className={`p-2 rounded-full border-2 transition cursor-pointer shrink-0 ${
               listening
-                ? "bg-[#FFD13B] text-[#0D0C0B]"
-                : "text-[#C9BFA9] hover:bg-white/[0.08] hover:text-[#FFF7EA]"
+                ? "bg-[#FE1701] text-[#FFFAF0] border-[#11110F]"
+                : "bg-transparent border-transparent text-[#11110F] hover:bg-[#FFC521]"
             }`}
           >
             {listening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
@@ -614,18 +626,18 @@ export default function ChatPanel({
             placeholder={
               listening
                 ? "Listening... speak your craving"
-                : `Ask Genie in ${user.city} ("spicy veg under ₹300", "make it two", "kuch tasty dikhao")`
+                : `Order in ${user.city} ("spicy veg under ₹300", "make it two", "kuch tasty dikhao")`
             }
-            className="flex-1 bg-transparent text-sm text-[#FFF7EA] focus:outline-none placeholder:text-[#8E8574]"
+            className="flex-1 bg-transparent text-sm font-semibold text-[#11110F] focus:outline-none placeholder:text-[#8A806E]"
           />
 
           <button
             type="submit"
             disabled={!input.trim() || streaming}
             aria-label="Send message"
-            className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#FFD13B] to-[#FF7B29] text-[#0D0C0B] font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-40 shrink-0 shadow-md transition hover:brightness-105"
+            className="pal-btn px-4 py-2 rounded-full bg-[#FF6500] text-[#FFFAF0] font-extrabold text-xs inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-40 shrink-0"
           >
-            <Send className="w-4 h-4" />
+            <Send className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">Send</span>
           </button>
         </div>
