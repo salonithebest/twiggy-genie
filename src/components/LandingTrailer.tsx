@@ -9,6 +9,8 @@ import { CITIES, type Diet, type PublicUser } from "@/lib/types";
 import { formatINR } from "@/lib/utils";
 import AnimatedBurger from "./AnimatedBurger";
 import ColdOpen from "./ColdOpen";
+import CursorAroma from "./CursorAroma";
+import { PepBasil, PepChilliGreen, PepChilliRed, PepGarlic, PepLemon } from "./PepIngredients";
 import WaveDivider from "./WaveDivider";
 
 interface PreviewDish {
@@ -230,6 +232,7 @@ export default function LandingTrailer({ onAuthenticated }: LandingTrailerProps)
 
   return (
     <div ref={rootRef} className="min-h-screen bg-[#FFFAF0] text-[#11110F] overflow-x-hidden">
+      <CursorAroma enabled showPizzaPointer />
       {!introDone && <ColdOpen onComplete={() => setIntroDone(true)} />}
 
       {/* FLOATING PEP PALS PILL NAVBAR */}
@@ -269,8 +272,25 @@ export default function LandingTrailer({ onAuthenticated }: LandingTrailerProps)
       </div>
 
       {/* === BAND 1: SUN-ORANGE HERO (#FF6500) === */}
-      <section className="relative bg-[#FF6500] -mt-20 pt-28 pb-12 px-4 sm:px-6">
-        <div className="max-w-6xl mx-auto space-y-8">
+      <section className="relative bg-[#FF6500] -mt-20 pt-28 pb-12 px-4 sm:px-6 overflow-hidden">
+        {/* Pep Pals signature floating animated chillies, basil, lemon & garlic */}
+        <div className="pointer-events-none hidden md:block absolute top-24 left-6 animate-sway z-10">
+          <PepChilliRed className="w-24 h-24 animate-chilli-drop" style={{ "--rest-rot": "-22deg" } as React.CSSProperties} />
+        </div>
+        <div className="pointer-events-none hidden md:block absolute top-32 right-8 animate-sway-alt z-10">
+          <PepChilliGreen className="w-20 h-20 animate-chilli-drop" style={{ "--rest-rot": "18deg", animationDelay: "0.14s" } as React.CSSProperties} />
+        </div>
+        <div className="pointer-events-none hidden lg:block absolute bottom-28 left-10 animate-drift z-10">
+          <PepBasil className="w-14 h-14 -rotate-12" />
+        </div>
+        <div className="pointer-events-none hidden lg:block absolute bottom-32 right-12 animate-spin-slow z-10">
+          <PepLemon className="w-14 h-14" />
+        </div>
+        <div className="pointer-events-none hidden xl:block absolute top-64 left-24 animate-float-gentle z-10">
+          <PepGarlic className="w-12 h-12 rotate-12" />
+        </div>
+
+        <div className="max-w-6xl mx-auto space-y-8 relative z-20">
           {/* Massive Comic Display Headline */}
           <div className="text-center space-y-2">
             <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#FFC521] comic-border comic-shadow-sm text-xs font-black uppercase">

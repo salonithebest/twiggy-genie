@@ -416,8 +416,8 @@ export default function ChatPanel({
         {messages.length === 0 ? (
           <div className="max-w-4xl mx-auto space-y-6">
             {/* Pep Pals Sun-Orange Hero Banner */}
-            <div className="relative rounded-3xl overflow-hidden bg-[#FF6500] comic-heavy comic-shadow p-5 sm:p-6 grid sm:grid-cols-12 gap-4 items-center">
-              <div className="sm:col-span-7 space-y-3">
+            <div className="relative rounded-3xl overflow-hidden bg-[#FF6500] comic-heavy comic-shadow p-5 grid sm:grid-cols-12 gap-4 items-center">
+              <div className="sm:col-span-7 space-y-2.5">
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFFAF0] border-2 border-[#11110F] text-xs font-extrabold text-[#11110F] shadow-[2px_2px_0_#11110F]">
                   <Flame className="w-3.5 h-3.5 text-[#FE1701]" />
                   {suggestions?.greeting ?? `Hey ${user.name.split(" ")[0]}!`}
@@ -458,56 +458,74 @@ export default function ChatPanel({
               </div>
             </div>
 
-            {/* Zomato × Pep Pals Dish Sticker Cards */}
+            {/* Compact Craving Prompts (full visual dish slideshow lives beside Chat on desktop!) */}
+            <div className="space-y-2.5">
+              <div className="text-xs font-extrabold uppercase tracking-wider text-[#5A5344]">
+                Try asking Genie
+              </div>
+              <div className="grid sm:grid-cols-2 gap-2.5">
+                {[
+                  { text: `Something spicy under ₹${Math.min(350, user.default_budget)}`, tag: "Fast & spicy" },
+                  { text: `Show safe ${user.diet} combos arriving under 30 mins`, tag: "Quick ETA" },
+                  { text: "Kuch cheesy aur tasty dikhao", tag: "Hinglish" },
+                  { text: "Best comfort meal for right now", tag: "Mood pick" },
+                ].map((idea) => (
+                  <button
+                    key={idea.text}
+                    type="button"
+                    onClick={() => void sendMessage(idea.text)}
+                    className="p-3 rounded-2xl bg-[#FFFFFF] hover:bg-[#FFC521] comic-border comic-shadow-sm text-left cursor-pointer transition hover:-translate-y-0.5 flex items-center justify-between gap-2"
+                  >
+                    <span className="text-xs font-extrabold text-[#11110F] leading-snug">
+                      &ldquo;{idea.text}&rdquo;
+                    </span>
+                    <span className="px-2 py-0.5 rounded-full bg-[#FFFAF0] border-2 border-[#11110F] text-[9px] font-extrabold uppercase shrink-0">
+                      {idea.tag}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Mobile-only mini dish strip since the full slideshow column is hidden below lg */}
             {safeDishes.length > 0 && (
-              <div>
-                <div className="flex items-center justify-between mb-3">
-                  <span className="font-display text-lg text-[#11110F]">
-                    Curated for you in {user.city}
+              <div className="lg:hidden">
+                <div className="flex items-center justify-between mb-2.5">
+                  <span className="font-display text-base text-[#11110F]">
+                    Safe picks in {user.city}
                   </span>
-                  <span className="px-2.5 py-0.5 rounded-full bg-[#5AC52F] border-2 border-[#11110F] text-[11px] font-extrabold text-[#11110F] capitalize">
-                    {user.diet}-safe · under ₹{user.default_budget}
+                  <span className="px-2 py-0.5 rounded-full bg-[#5AC52F] border-2 border-[#11110F] text-[10px] font-extrabold capitalize">
+                    {user.diet}
                   </span>
                 </div>
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3.5">
-                  {safeDishes.slice(0, 6).map((dish, idx) => (
+                <div className="grid grid-cols-2 gap-3">
+                  {safeDishes.slice(0, 4).map((dish) => (
                     <button
                       key={dish.id}
                       type="button"
                       onClick={() =>
                         void sendMessage(`Order ${dish.name} from ${dish.restaurant_name}`)
                       }
-                      className={`group rounded-2xl bg-[#FFFFFF] comic-border comic-shadow-sm overflow-hidden text-left cursor-pointer transition-all duration-200 hover:-translate-y-1 flex flex-col ${
-                        idx % 2 === 0 ? "hover:-rotate-1" : "hover:rotate-1"
-                      }`}
+                      className="rounded-2xl bg-[#FFFFFF] comic-border comic-shadow-sm overflow-hidden text-left cursor-pointer"
                     >
-                      <div className="relative h-32 w-full overflow-hidden border-b-[3px] border-[#11110F]">
+                      <div className="relative h-28 w-full overflow-hidden border-b-2 border-[#11110F]">
                         <img
                           src={getDishImage(dish.name, dish.cuisine)}
                           alt={dish.name}
                           loading="lazy"
-                          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                          className="w-full h-full object-cover"
                         />
-                        <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-[#11110F] text-[#FFFAF0] text-[10px] font-extrabold">
-                          {dish.cuisine}
-                        </span>
-                        <span className="absolute bottom-2 right-2 px-2.5 py-0.5 rounded-full bg-[#FFC521] border-2 border-[#11110F] text-[#11110F] font-mono-num text-[11px] font-extrabold">
+                        <span className="absolute bottom-1.5 right-1.5 px-2 py-0.5 rounded-full bg-[#FFC521] border-2 border-[#11110F] font-mono-num text-[10px] font-extrabold">
                           {formatINR(dish.price)}
                         </span>
                       </div>
-                      <div className="p-3 flex-1 flex flex-col justify-between gap-1.5">
-                        <div className="flex items-start gap-1.5">
+                      <div className="p-2.5">
+                        <div className="flex items-start gap-1">
                           <span className="mt-1 shrink-0">
                             <FssaiDot vegType={dish.veg_type} />
                           </span>
-                          <div className="text-sm font-extrabold leading-snug text-[#11110F] line-clamp-2">
+                          <span className="text-xs font-extrabold line-clamp-2 leading-snug text-[#11110F]">
                             {dish.name}
-                          </div>
-                        </div>
-                        <div className="flex items-center justify-between text-[11px] font-bold text-[#5A5344]">
-                          <span className="truncate">{dish.restaurant_name}</span>
-                          <span className="font-mono-num text-[#0F8A3B] font-extrabold shrink-0 ml-1">
-                            {dish.eta_minutes}m
                           </span>
                         </div>
                       </div>

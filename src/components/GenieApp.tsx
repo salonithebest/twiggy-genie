@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   Compass,
+  Flame,
   Loader2,
   LogOut,
   MessageSquare,
@@ -13,30 +14,20 @@ import {
   Volume2,
   VolumeX,
 } from "lucide-react";
-import { getDishImage } from "@/lib/food-images";
 import type { ContextualSuggestionBundle } from "@/lib/suggestions";
 import type { CartSummary, OrderRecord, PublicUser } from "@/lib/types";
 import { formatINR } from "@/lib/utils";
 import CartPanel from "./CartPanel";
 import CartToast, { type CartToastData } from "./CartToast";
 import ChatPanel from "./ChatPanel";
+import CursorAroma from "./CursorAroma";
+import DishSlideshow, { type SlideshowDish } from "./DishSlideshow";
 import ExploreDrawer from "./ExploreDrawer";
-import FoodMarquee, { type MarqueeDishItem } from "./FoodMarquee";
 import LandingTrailer from "./LandingTrailer";
 import OrderTrackerCard from "./OrderTrackerCard";
 import ProfileDrawer from "./ProfileDrawer";
 
 type Tab = "chat" | "explore" | "orders";
-
-interface SafeCatalogDish {
-  id: string;
-  name: string;
-  restaurant_name: string;
-  cuisine: string;
-  price: number;
-  eta_minutes: number;
-  veg_type: "veg" | "egg" | "nonveg";
-}
 
 export default function GenieApp() {
   const [user, setUser] = useState<PublicUser | null>(null);
@@ -45,10 +36,11 @@ export default function GenieApp() {
   const [cart, setCart] = useState<CartSummary | null>(null);
   const [orders, setOrders] = useState<OrderRecord[]>([]);
   const [suggestions, setSuggestions] = useState<ContextualSuggestionBundle | null>(null);
-  const [safeDishes, setSafeDishes] = useState<SafeCatalogDish[]>([]);
+  const [safeDishes, setSafeDishes] = useState<SlideshowDish[]>([]);
   const [profileOpen, setProfileOpen] = useState(false);
   const [bagDrawerOpen, setBagDrawerOpen] = useState(false);
   const [soundOn, setSoundOn] = useState(false);
+  const [aromaOn, setAromaOn] = useState(true);
   const [bagShakeKey, setBagShakeKey] = useState(0);
   const [toast, setToast] = useState<CartToastData | null>(null);
   const [latestOrder, setLatestOrder] = useState<OrderRecord | null>(null);
@@ -190,9 +182,26 @@ export default function GenieApp() {
     setOrders((prev) => prev.map((o) => (o.id === order.id ? order : o)));
   };
 
-  const handleMarqueePick = (prompt: string) => {
+  const handleQuickAddFromSlide = async (dish: SlideshowDish) => {
+    const res = await fetch("/api/cart/items", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ dish_id: dish.id, quantity: 1 }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      handleSafetyBlocked(dish.name, data.error || "Cannot add this item right now.");
+      return;
+    }
+    handleCartUpdated(data, { dishName: dish.name, kind: "added" });
+  };
+
+  const handleAskGenieFromSlide = (dish: SlideshowDish) => {
     setTab("chat");
-    setQueuedPrompt({ id: Date.now(), text: prompt });
+    setQueuedPrompt({
+      id: Date.now(),
+      text: `Tell me about ${dish.name} from ${dish.restaurant_name} and add it if it fits my diet`,
+    });
   };
 
   if (booting) {
@@ -207,17 +216,11 @@ export default function GenieApp() {
     return <LandingTrailer onAuthenticated={handleAuthenticated} />;
   }
 
-  const marqueeItems: MarqueeDishItem[] = safeDishes.slice(0, 10).map((d) => ({
-    id: d.id,
-    src: getDishImage(d.name, d.cuisine),
-    title: d.name,
-    cuisine: d.cuisine,
-    price: d.price,
-    prompt: `Order ${d.name} from ${d.restaurant_name}`,
-  }));
-
   return (
     <div className="h-screen flex flex-col bg-[#FFFAF0] text-[#11110F] overflow-hidden relative">
+      {/* Global aromatic smoke + pizza slice cursor trail */}
+      <CursorAroma enabled={aromaOn} showPizzaPointer={aromaOn} />
+
       <CartToast
         toast={toast}
         onDismiss={() => setToast(null)}
@@ -225,8 +228,8 @@ export default function GenieApp() {
       />
 
       {/* Pep Pals Floating Pill Navbar */}
-      <header className="px-3 sm:px-5 pt-2.5 pb-2 bg-[#FF6500] shrink-0 z-20">
-        <div className="max-w-[1600px] mx-auto px-3 sm:px-4 h-14 rounded-full bg-[#FFFAF0] comic-heavy comic-shadow-sm flex items-center justify-between gap-2 sm:gap-3">
+      <header className="px-3 sm:px-5 pt-2.5 pb-2.5 bg-[#FF6500] border-b-[4px] border-[#11110F] shrink-0 z-20">
+        <div className="max-w-[1680px] mx-auto px-3 sm:px-4 h-14 rounded-full bg-[#FFFAF0] comic-heavy comic-shadow-sm flex items-center justify-between gap-2 sm:gap-3">
           <button
             type="button"
             onClick={() => setTab("chat")}
@@ -282,6 +285,21 @@ export default function GenieApp() {
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <button
               type="button"
+              onClick={() => setAromaOn((v) => !v)}
+              title={aromaOn ? "Disable pizza & smoke cursor" : "Enable pizza & smoke cursor"}
+              aria-label={aromaOn ? "Disable pizza and aroma smoke cursor" : "Enable pizza and aroma smoke cursor"}
+              className={`hidden sm:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full border-2 border-[#11110F] text-[11px] font-extrabold cursor-pointer transition ${
+                aromaOn
+                  ? "bg-[#FF6500] text-[#FFFAF0]"
+                  : "bg-[#FFFAF0] text-[#11110F] hover:bg-[#FFC521]"
+              }`}
+            >
+              <Flame className="w-3.5 h-3.5" />
+              <span className="hidden lg:inline">Aroma</span>
+            </button>
+
+            <button
+              type="button"
               onClick={() => setSoundOn((s) => !s)}
               aria-label={soundOn ? "Mute sound" : "Enable sound"}
               className="hidden sm:inline-flex p-2 rounded-full bg-[#FFFAF0] hover:bg-[#FFC521] border-2 border-[#11110F] text-[#11110F] cursor-pointer transition"
@@ -329,79 +347,107 @@ export default function GenieApp() {
         </div>
       </header>
 
-      {/* Safe City + Diet Marquee */}
-      <FoodMarquee items={marqueeItems} onPickPrompt={handleMarqueePick} />
+      {/* Main 2027-coded Side-by-Side Stage (Slideshow + Chat + Bag on Chat tab!) */}
+      <main className="flex-1 min-h-0 p-3 sm:p-4 grid grid-cols-1 lg:grid-cols-12 gap-4 overflow-hidden max-w-[1680px] w-full mx-auto bg-[#FFFAF0]">
+        {tab === "chat" ? (
+          <>
+            {/* Left Showcase Section: One-by-one 2027 Dish Slideshow with floating chillies & steam */}
+            <div className="hidden lg:block lg:col-span-5 xl:col-span-4 min-h-0 overflow-hidden">
+              <DishSlideshow
+                dishes={safeDishes}
+                city={user.city}
+                diet={user.diet}
+                onAddToCart={handleQuickAddFromSlide}
+                onAskGenie={handleAskGenieFromSlide}
+              />
+            </div>
 
-      {/* Main 12-col Stage */}
-      <main className="flex-1 min-h-0 p-3 sm:p-4 grid lg:grid-cols-12 gap-4 overflow-hidden max-w-[1600px] w-full mx-auto bg-[#FFFAF0]">
-        <div className="lg:col-span-8 min-h-0 overflow-hidden">
-          {tab === "chat" && (
-            <ChatPanel
-              user={user}
-              suggestions={suggestions}
-              safeDishes={safeDishes}
-              onCartUpdated={(c) => handleCartUpdated(c)}
-              onOrderPlaced={handleOrderPlaced}
-              externalOrderToShow={latestOrder}
-              externalPrompt={queuedPrompt}
-            />
-          )}
-          {tab === "explore" && (
-            <ExploreDrawer
-              user={user}
-              onCartUpdated={(c, dishName) => handleCartUpdated(c, { dishName, kind: "added" })}
-              onBlocked={handleSafetyBlocked}
-            />
-          )}
-          {tab === "orders" && (
-            <div className="h-full overflow-y-auto space-y-4 pr-1 pb-4">
-              {orders.length === 0 ? (
-                <div className="h-full rounded-3xl bg-[#FFFFFF] comic-heavy comic-shadow flex flex-col items-center justify-center text-center p-10 space-y-3">
-                  <div className="w-16 h-16 rounded-full bg-[#FFC521] comic-border flex items-center justify-center text-[#11110F]">
-                    <Package className="w-8 h-8" />
-                  </div>
-                  <p className="font-display text-2xl text-[#11110F]">No orders yet!</p>
-                  <p className="text-sm font-medium text-[#5A5344] max-w-sm">
-                    Pick a delicious dish from the Menu or ask Genie to build your plate.
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => setTab("explore")}
-                    className="pal-btn px-6 py-2.5 rounded-full bg-[#FF6500] text-[#FFFAF0] font-display text-sm cursor-pointer"
-                  >
-                    Browse kitchens
-                  </button>
+            {/* Center/Right Focused Section: Genie Chat */}
+            <div className="lg:col-span-7 xl:col-span-5 min-h-0 overflow-hidden">
+              <ChatPanel
+                user={user}
+                suggestions={suggestions}
+                safeDishes={safeDishes}
+                onCartUpdated={(c) => handleCartUpdated(c)}
+                onOrderPlaced={handleOrderPlaced}
+                externalOrderToShow={latestOrder}
+                externalPrompt={queuedPrompt}
+              />
+            </div>
+
+            {/* Always-visible Desktop Bag on xl screens (drawer on lg/mobile) */}
+            <div className="hidden xl:block xl:col-span-3 min-h-0 overflow-hidden">
+              <CartPanel
+                user={user}
+                cart={cart}
+                safeDishes={safeDishes}
+                onCartUpdated={(c) => handleCartUpdated(c)}
+                onOrderPlaced={handleOrderPlaced}
+                onExpandFull={() => setBagDrawerOpen(true)}
+                shakeKey={bagShakeKey}
+              />
+            </div>
+          </>
+        ) : (
+          <>
+            <div className="lg:col-span-8 xl:col-span-9 min-h-0 overflow-hidden">
+              {tab === "explore" && (
+                <ExploreDrawer
+                  user={user}
+                  onCartUpdated={(c, dishName) => handleCartUpdated(c, { dishName, kind: "added" })}
+                  onBlocked={handleSafetyBlocked}
+                />
+              )}
+              {tab === "orders" && (
+                <div className="h-full overflow-y-auto space-y-4 pr-1 pb-4">
+                  {orders.length === 0 ? (
+                    <div className="h-full rounded-3xl bg-[#FFFFFF] comic-heavy comic-shadow flex flex-col items-center justify-center text-center p-10 space-y-3">
+                      <div className="w-16 h-16 rounded-full bg-[#FFC521] comic-border flex items-center justify-center text-[#11110F]">
+                        <Package className="w-8 h-8" />
+                      </div>
+                      <p className="font-display text-2xl text-[#11110F]">No orders yet!</p>
+                      <p className="text-sm font-medium text-[#5A5344] max-w-sm">
+                        Pick a delicious dish from the Menu or ask Genie to build your plate.
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => setTab("explore")}
+                        className="pal-btn px-6 py-2.5 rounded-full bg-[#FF6500] text-[#FFFAF0] font-display text-sm cursor-pointer"
+                      >
+                        Browse kitchens
+                      </button>
+                    </div>
+                  ) : (
+                    orders.map((ord) => (
+                      <OrderTrackerCard
+                        key={ord.id}
+                        initialOrder={ord}
+                        onOrderUpdated={handleOrderUpdated}
+                      />
+                    ))
+                  )}
                 </div>
-              ) : (
-                orders.map((ord) => (
-                  <OrderTrackerCard
-                    key={ord.id}
-                    initialOrder={ord}
-                    onOrderUpdated={handleOrderUpdated}
-                  />
-                ))
               )}
             </div>
-          )}
-        </div>
 
-        {/* Roomy Desktop Bag */}
-        <div className="hidden lg:block lg:col-span-4 min-h-0 overflow-hidden">
-          <CartPanel
-            user={user}
-            cart={cart}
-            safeDishes={safeDishes}
-            onCartUpdated={(c) => handleCartUpdated(c)}
-            onOrderPlaced={handleOrderPlaced}
-            onExpandFull={() => setBagDrawerOpen(true)}
-            shakeKey={bagShakeKey}
-          />
-        </div>
+            <div className="hidden lg:block lg:col-span-4 xl:col-span-3 min-h-0 overflow-hidden">
+              <CartPanel
+                user={user}
+                cart={cart}
+                safeDishes={safeDishes}
+                onCartUpdated={(c) => handleCartUpdated(c)}
+                onOrderPlaced={handleOrderPlaced}
+                onExpandFull={() => setBagDrawerOpen(true)}
+                shakeKey={bagShakeKey}
+              />
+            </div>
+          </>
+        )}
       </main>
 
       {/* Mobile Sticky Bottom Cart Pill */}
       {(cart?.item_count ?? 0) > 0 && (
-        <div className="lg:hidden fixed bottom-4 inset-x-4 z-30">
+        <div className="xl:hidden fixed bottom-4 inset-x-4 z-30 lg:left-auto lg:right-5 lg:w-72">
           <button
             type="button"
             onClick={() => setBagDrawerOpen(true)}
@@ -412,7 +458,7 @@ export default function GenieApp() {
               {cart!.item_count} item{cart!.item_count === 1 ? "" : "s"} in bag
             </span>
             <span className="font-mono-num">
-              {formatINR(cart!.total)} · View bag →
+              {formatINR(cart!.total)} →
             </span>
           </button>
         </div>
